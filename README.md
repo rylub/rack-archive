@@ -1,10 +1,31 @@
 # Rack Archive
 
-Letterboxd for clothing. Members like brands, rate them, log the pieces they own, record when they wear them, and see what a brand is really like: fit, quality, where it's made and how sustainable it is.
+**[See it live](https://rack-archive.vercel.app)** (portfolio preview)
+
+Letterboxd for clothing. Members like brands, rank them against each other, log the pieces they own, record when they wear them, and see what a brand is really like: fit, quality, where it's made and how sustainable it is.
+
+![A member's collection page, with folders of liked brands and wardrobe stats](docs/screenshots/collection.png)
+
+## Rankings, not star ratings
+
+Star ratings drift: everything ends up a 4. Rack Archive asks for a choice instead.
+
+1. Say how a brand was: **Loved it**, **It was fine** or **Not for me**.
+2. Answer a few "which do you prefer?" questions against brands you've already ranked in the same kind (denim against denim). It's a binary search, so even a list of 30 takes about five questions.
+3. Your order becomes a 0-10 score: 6.7 and up for loved, 3.4 to 6.7 for fine, below that for the rest.
+
+| Choosing between two brands | The ranked lists it builds |
+| --- | --- |
+| ![Comparing two denim brands head to head](docs/screenshots/compare.png) | ![Ranked brands with scores out of 10](docs/screenshots/rankings.png) |
+
+Already know your order? Paste a list at `/rank/import`. The logic is in `lib/ranking.ts`, with tests in `tests/ranking.test.ts`.
 
 ## What's in it
 
-- **Brands** (157, including 11 fast-fashion): facts, member ratings and reviews, fit reports, sustainability and "made in" estimates, side-by-side compare, "buy it used" links
+![The brand directory](docs/screenshots/brands.png)
+
+
+- **Brands** (157, including 11 fast-fashion): facts, member rankings and reviews, fit reports, sustainability and "made in" estimates, side-by-side compare, "buy it used" links
 - **Pieces**: four signature pieces per brand plus any member adds; owner counts, sizes, fit, reviews
 - **Your collection**: liked brands in folders by kind, wardrobe value, price paid, cost per wear, wear streaks, year in review
 - **Social**: follow members, feed, lists, taste match
@@ -15,7 +36,7 @@ Sustainability and sourcing facts are **estimates** from public information, lab
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components, `proxy.ts`), Tailwind v4, Clerk, Supabase Postgres via Prisma 7, Gemini, Vitest.
+Next.js 16 (App Router, Cache Components, `proxy.ts`), Tailwind v4, Clerk, Supabase Postgres via Prisma 7, Gemini, Vitest, Playwright.
 
 ## Setup
 
@@ -45,6 +66,10 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint and tests on every pull req
 
 The same checks run on your machine before each `git push` (`.githooks/pre-push`, switched on by `npm install`) and cancel the push if one fails. They check the files as they are on disk, including uncommitted changes. Skip them with `git push --no-verify`.
 
+## Deploying
+
+Merging to `main` deploys to Vercel. Other branches don't get previews (`vercel.json`): each build runs `prisma migrate deploy`, and there's only one database, so an unmerged branch could change live data.
+
 ## Changing the schema
 
 Schema changes go through `prisma/migrations` (hand-written SQL is fine). Never use `--accept-data-loss`.
@@ -52,3 +77,5 @@ Schema changes go through `prisma/migrations` (hand-written SQL is fine). Never 
 ## Notes for contributors
 
 This Next.js version differs from older ones (for example `error.tsx` gets `retry`, and `proxy.ts` replaces `middleware.ts`). Read `node_modules/next/dist/docs/` before changing framework-level code; see `AGENTS.md`.
+
+Screenshots use sample data.

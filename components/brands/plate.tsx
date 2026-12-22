@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const CONNECTORS = new Set(["de", "des", "du", "la", "le", "of", "the", "and", "x", "et"]);
 
 export function initials(name: string) {
-  return name
+  const letters = name
     .normalize("NFD")
     .replace(/[^A-Za-z\s.]/g, "")
     .split(/[\s.]+/)
@@ -16,6 +16,8 @@ export function initials(name: string) {
     .slice(0, 2)
     .map((w) => w[0])
     .join("");
+  // Names that are mostly numbers ("3x1") have no initials left: show the start of the name.
+  return letters || name.trim().slice(0, 3);
 }
 
 /** A stable tone (0–4) per name, so neighbouring posters differ a little. */
