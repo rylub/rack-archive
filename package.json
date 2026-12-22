@@ -14,7 +14,8 @@
     "db:deploy": "prisma migrate deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

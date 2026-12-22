@@ -41,7 +41,9 @@ Set `ADMIN_USERNAMES` to your username to use `/admin`.
 | `npm run test:e2e` | Playwright browser tests against a production build (`npm run build` first). Uses the database and Clerk **test** keys in `.env.local`; creates throwaway `e2e_` members and deletes them |
 | `npm run db:seed` | Re-seed brands, facts and the piece catalogue (safe to re-run) |
 
-CI (`.github/workflows/ci.yml`) runs typecheck, lint and tests on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint and tests on every pull request and every push to `main`.
+
+The same checks run on your machine before each `git push` (`.githooks/pre-push`, switched on by `npm install`) and cancel the push if one fails. They check the files as they are on disk, including uncommitted changes. Skip them with `git push --no-verify`.
 
 ## Changing the schema
 
