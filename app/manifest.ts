@@ -11,9 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#f4f0e8",
     theme_color: "#f4f0e8",
     icons: [
-      { src: "/app-icon/192", sizes: "192x192", type: "image/png" },
-      { src: "/app-icon/512", sizes: "512x512", type: "image/png" },
-      { src: "/app-icon/512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/app-icon/192?v=2", sizes: "192x192", type: "image/png" },
+      { src: "/app-icon/512?v=2", sizes: "512x512", type: "image/png" },
+      { src: "/app-icon/512?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
       { name: "Your collection", url: "/collection" },

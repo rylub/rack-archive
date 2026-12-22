@@ -18,8 +18,10 @@ test("a photo stays private until approved, then shows for everyone", async ({ p
   const visitorPhotos = visitor.getByRole("heading", { name: /^Photos from owners/ });
 
   await signIn(page, owner);
+  // Even on a new member's very first page, the brand's pieces offer a photo button.
+  await page.goto("/brands/wrangler");
+  await expect(page.getByRole("button", { name: `Add a photo of your ${piece.name}` })).toBeVisible();
   await page.goto(url);
-  await page.getByRole("button", { name: "I own this" }).click();
   const file = page.getByLabel(`Photo of your ${piece.name}`);
   await expect(file).toBeAttached();
 
@@ -32,6 +34,9 @@ test("a photo stays private until approved, then shows for everyone", async ({ p
   await file.setInputFiles({ name: "shirt.jpg", mimeType: "image/jpeg", buffer: original });
   await expect(page.getByText("Only you can see this photo until it's approved.")).toBeVisible();
   await expect(page.getByRole("img", { name: `Your ${piece.name}` })).toBeVisible();
+
+  // Adding a photo also marks the piece as owned.
+  expect((await db.userPiece.findFirst({ where: { pieceId: piece.id, user: { clerkId: owner.clerkId } } }))?.status).toBe("OWNED");
 
   // Stored small, as WebP, with the camera's details gone.
   const row = await db.piecePhoto.findFirstOrThrow({ where: { user: { clerkId: owner.clerkId } } });

@@ -8,6 +8,7 @@ import { getViewerPieces } from "@/lib/data/viewer";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PieceImage } from "@/components/brands/piece-image";
+import { PhotoCredit } from "@/components/brands/photo-credit";
 import { PhotoControl } from "@/components/wardrobe/photo-control";
 import { Section, Stats } from "@/components/app/section";
 import { PieceActions } from "@/components/brands/piece-actions";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/pieces/[id]">): P
       title: `${piece.brand.name} ${piece.name}`,
       description,
       url: `/pieces/${piece.id}`,
-      ...(piece.photos[0] && { images: [piece.photos[0].url] }),
+      ...((piece.photos[0] ?? piece.stock) && { images: [(piece.photos[0] ?? piece.stock)!.url] }),
     },
   };
 }
@@ -73,9 +74,19 @@ async function Viewer({ pieceId, brandId }: { pieceId: string; brandId: string }
       {p?.status === "OWNED" && (
         <WearControls pieceId={p.id} wears={p.wears ?? 0} woreToday={p.woreToday ?? false} lastWorn={p.lastWorn ?? null} price={p.price ?? null} size={p.size ?? null} />
       )}
-      {p?.photo && <PieceImage photo={p.photo.url} name={`Your ${p.name}`} sizes="64px" className="h-20 w-16 rounded-md ring-1 ring-border" />}
-      {p?.status === "OWNED" && <PhotoControl pieceId={p.id} name={p.name} photo={p.photo ?? null} />}
     </div>
+  );
+}
+
+// Add your own photo, right under the picture.
+async function YourPhoto({ pieceId, brandId, name }: { pieceId: string; brandId: string; name: string }) {
+  const mine = await getViewerPieces(brandId);
+  const photo = mine?.find((x) => x.id === pieceId)?.photo ?? null;
+  return (
+    <>
+      {photo?.waiting && <PieceImage photo={photo.url} name={`Your ${name}`} sizes="64px" className="mt-2 h-20 w-16 rounded-md ring-1 ring-border" />}
+      <PhotoControl big pieceId={pieceId} name={name} photo={photo} signedIn={mine !== null} />
+    </>
   );
 }
 
@@ -95,13 +106,22 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
         ])}
       />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-4 sm:px-6 md:grid-cols-[220px_1fr]">
-        <PieceImage
-          photo={piece.photos[0]?.url}
-          name={piece.name}
-          sizes="220px"
-          plate="md"
-          className="aspect-[4/5] w-full max-w-[220px] rounded-lg ring-1 ring-border"
-        />
+        <div className="w-full max-w-[220px]">
+          <PieceImage
+            photo={piece.photos[0]?.url ?? piece.stock?.url}
+            name={piece.name}
+            sizes="220px"
+            plate="md"
+            className="aspect-[4/5] w-full rounded-lg ring-1 ring-border"
+            style={!piece.photos[0] && piece.stock ? { aspectRatio: `${piece.stock.width} / ${piece.stock.height}` } : undefined}
+          />
+          {!piece.photos[0] && piece.stock && <PhotoCredit photo={piece.stock} className="mt-1.5" />}
+          <div className="mt-2">
+            <Suspense fallback={<div className="h-9 w-full animate-pulse rounded-md bg-foreground/[0.06]" />}>
+              <YourPhoto pieceId={piece.id} brandId={piece.brand.id} name={piece.name} />
+            </Suspense>
+          </div>
+        </div>
         <div className="min-w-0">
           <Link href={`/brands/${piece.brand.slug}`} className="text-sm font-medium text-foreground/60 hover:text-foreground hover:underline">
             {piece.brand.name}

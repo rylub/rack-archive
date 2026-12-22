@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   description: "Rank the brands you wear, log the pieces you own, and see where each brand is made.",
   appleWebApp: { capable: true, title: "Rack Archive", statusBarStyle: "default" },
-  icons: { apple: "/app-icon/180" },
+  icons: { apple: "/app-icon/180?v=2" },
 };
 
 export const viewport: Viewport = {

@@ -13,6 +13,7 @@ export function Footer() {
           <Link href="/drops" className="hover:text-foreground">Drops</Link>
           <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground">Terms</Link>
+          <Link href="/photo-credits" className="hover:text-foreground">Photo credits</Link>
         </nav>
         <span>Independent. Not affiliated with any brand listed.</span>
       </div>

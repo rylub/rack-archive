@@ -2,13 +2,14 @@ import Image from "next/image";
 import { Plate } from "@/components/brands/plate";
 import { cn } from "@/lib/utils";
 
-/** A member's photo of a piece, or the monogram plate until there is one. */
+/** A photo of a piece, or the monogram plate until there is one. */
 export function PieceImage({
   photo,
   name,
   sizes,
   plate = "xs",
   className,
+  style,
 }: {
   photo: string | null | undefined;
   name: string;
@@ -16,10 +17,11 @@ export function PieceImage({
   sizes: string;
   plate?: "xs" | "sm" | "md" | "lg";
   className?: string;
+  style?: React.CSSProperties;
 }) {
   if (!photo) return <Plate name={name} size={plate} className={className} />;
   return (
-    <div className={cn("relative overflow-hidden bg-plate", className)}>
+    <div className={cn("relative overflow-hidden bg-plate", className)} style={style}>
       <Image src={photo} alt={name} fill sizes={sizes} className="object-cover" />
     </div>
   );
