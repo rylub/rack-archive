@@ -1,0 +1,35 @@
+#!/bin/sh
+# Runs the same checks as CI before a push; any failure cancels it.
+# Skip in an emergency with: git push --no-verify
+
+# Only deleting remote branches? Nothing to check.
+needed=
+while read -r _ sha _ _; do
+  case "$sha" in *[!0]*) needed=1 ;; esac
+done
+[ -n "$needed" ] || exit 0
+
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf "$logs"' EXIT
+
+echo "Checking types, lint and unit tests before pushing..."
+(npx next typegen && npm run typecheck) >"$logs/types" 2>&1 & types=$!
+npm run lint >"$logs/lint" 2>&1 & lint=$!
+npm test >"$logs/tests" 2>&1 & tests=$!
+
+failed=
+wait $types || failed="$failed types"
+wait $lint || failed="$failed lint"
+wait $tests || failed="$failed tests"
+
+if [ -n "$failed" ]; then
+  for name in $failed; do
+    echo
+    echo "--- $name failed ---"
+    cat "$logs/$name"
+  done
+  echo
+  echo "Push cancelled. Fix the above and push again."
+  exit 1
+fi
+echo "All checks passed."

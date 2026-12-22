@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rack Archive
 
-## Getting Started
+Letterboxd for clothing. Members like brands, rate them, log the pieces they own, record when they wear them, and see what a brand is really like: fit, quality, where it's made and how sustainable it is.
 
-First, run the development server:
+## What's in it
+
+- **Brands** (157, including 11 fast-fashion): facts, member ratings and reviews, fit reports, sustainability and "made in" estimates, side-by-side compare, "buy it used" links
+- **Pieces**: four signature pieces per brand plus any member adds; owner counts, sizes, fit, reviews
+- **Your collection**: liked brands in folders by kind, wardrobe value, price paid, cost per wear, wear streaks, year in review
+- **Social**: follow members, feed, lists, taste match
+- **Trust**: report a review, suggest a fact correction (with a source), admin queue, data export, account deletion
+- **Ask the Archive**: Gemini-backed chat, rate limited per member
+
+Sustainability and sourcing facts are **estimates** from public information, labelled as such everywhere. They live in `lib/data/facts.ts`; edit there and re-seed.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components, `proxy.ts`), Tailwind v4, Clerk, Supabase Postgres via Prisma 7, Gemini, Vitest.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # fill in the values; see the comments in the file
+npx prisma migrate deploy      # create / update the tables
+npm run db:seed                # brands, facts, signature pieces
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `ADMIN_USERNAMES` to your username to use `/admin`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` | Generate the Prisma client and build (needs the database for static pages) |
+| `npm run typecheck` | `tsc --noEmit` (run `npx next typegen` after adding routes) |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest: data integrity and the pure logic (no database needed) |
+| `npm run test:e2e` | Playwright browser tests against a production build (`npm run build` first). Uses the database and Clerk **test** keys in `.env.local`; creates throwaway `e2e_` members and deletes them |
+| `npm run db:seed` | Re-seed brands, facts and the piece catalogue (safe to re-run) |
 
-## Learn More
+CI (`.github/workflows/ci.yml`) runs typecheck, lint and tests on every pull request and every push to `main`.
 
-To learn more about Next.js, take a look at the following resources:
+The same checks run on your machine before each `git push` (`.githooks/pre-push`, switched on by `npm install`) and cancel the push if one fails. They check the files as they are on disk, including uncommitted changes. Skip them with `git push --no-verify`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Changing the schema
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Schema changes go through `prisma/migrations` (hand-written SQL is fine). Never use `--accept-data-loss`.
 
-## Deploy on Vercel
+## Notes for contributors
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This Next.js version differs from older ones (for example `error.tsx` gets `retry`, and `proxy.ts` replaces `middleware.ts`). Read `node_modules/next/dist/docs/` before changing framework-level code; see `AGENTS.md`.

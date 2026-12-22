@@ -1,0 +1,68 @@
+// Throwaway members for the browser tests. Clerk test keys only.
+import { randomBytes } from "node:crypto";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@prisma/client";
+import pg from "pg";
+
+/** Every test member's username starts with this; cleanup only ever touches these. */
+export const PREFIX = "e2e_";
+
+export type Member = { clerkId: string; username: string; ticket: string };
+
+export const db = new PrismaClient({
+  adapter: new PrismaPg(new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 2 })),
+});
+
+async function clerk<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const key = process.env.CLERK_SECRET_KEY;
+  if (!key?.startsWith("sk_test_")) throw new Error("Browser tests need a Clerk test key (sk_test_).");
+  const res = await fetch(`https://api.clerk.com/v1${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  // Already gone is fine when deleting.
+  if (!res.ok && !(method === "DELETE" && res.status === 404)) {
+    throw new Error(`Clerk ${method} ${path}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function createMember(): Promise<Member> {
+  const username = `${PREFIX}${randomBytes(5).toString("hex")}`;
+  const { id } = await clerk<{ id: string }>("POST", "/users", {
+    email_address: [`${username}+clerk_test@example.com`],
+    username,
+    first_name: "Test",
+    last_name: username.slice(-4),
+    skip_password_requirement: true,
+  });
+  const { token } = await clerk<{ token: string }>("POST", "/sign_in_tokens", { user_id: id, expires_in_seconds: 600 });
+  return { clerkId: id, username, ticket: token };
+}
+
+/** Removes a test member's rows and Clerk login. Mirrors deleteAccount in app/actions.ts. */
+export async function deleteMember({ clerkId, username }: Pick<Member, "clerkId" | "username">) {
+  if (!username.startsWith(PREFIX)) throw new Error(`Refusing to delete ${username}: not a test member.`);
+  const user = await db.user.findUnique({ where: { clerkId } });
+  if (user) {
+    const userId = user.id;
+    await db.$transaction([
+      db.wear.deleteMany({ where: { userId } }),
+      db.pieceRating.deleteMany({ where: { userId } }),
+      db.userPiece.deleteMany({ where: { userId } }),
+      db.brandRating.deleteMany({ where: { userId } }),
+      db.userBrand.deleteMany({ where: { userId } }),
+      db.user.delete({ where: { id: userId } }),
+    ]);
+  }
+  await clerk("DELETE", `/users/${clerkId}`);
+}
+
+/** Test members still in the database or Clerk, e.g. after an interrupted run. */
+export async function findLeftovers() {
+  const rows = await db.user.findMany({ where: { username: { startsWith: PREFIX } }, select: { clerkId: true, username: true } });
+  const logins = await clerk<{ id: string; username: string | null }[]>("GET", `/users?query=${PREFIX}&limit=100`);
+  const all = [...rows, ...logins.map((u) => ({ clerkId: u.id, username: u.username ?? "" }))];
+  return [...new Map(all.filter((m) => m.username.startsWith(PREFIX)).map((m) => [m.clerkId, m])).values()];
+}

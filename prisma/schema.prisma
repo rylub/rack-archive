@@ -1,0 +1,307 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  username      String    @unique
+  email         String    @unique
+  avatar        String?
+  displayName   String?
+  bio           String?
+  onboardedAt   DateTime?
+  /// Hides the member's page, follows and feed activity from others.
+  isPrivate     Boolean   @default(false)
+  /// Notices newer than this are unread.
+  noticesSeenAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  brandRatings BrandRating[]
+  pieceRatings PieceRating[]
+  collection   UserBrand[]
+  wishlist     UserPiece[]
+  wears        Wear[]
+  aiRequests   AiRequest[]
+  factReports  FactReport[]
+  reports      ReviewReport[]
+  following    Follow[]       @relation("following")
+  followers    Follow[]       @relation("followers")
+  lists        List[]
+}
+
+/// One member following another (Letterboxd-style, one-way).
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Brand {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  name            String
+  description     String?
+  logo            String?
+  coverImage      String?
+  website         String?
+  origin          String?
+  category        String?
+  priceRange      PriceRange?
+  founded         Int?
+  // Baseline community stats from the seed catalogue; real member activity is added on top.
+  seedRating      Float       @default(0)
+  seedRatingCount Int         @default(0)
+  seedFollowers   Int         @default(0)
+  // Brand facts. Rack Archive estimates from public information, labelled as such in the app.
+  fastFashion     Boolean     @default(false)
+  /// Where the clothes are mostly made, e.g. "Portugal, China".
+  madeIn          String?
+  /// 1 (little sign of effort) to 5 (leading). An estimate, not a certification.
+  ecoScore        Int?
+  /// One line on what the estimate is based on.
+  ecoNote         String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  tags        BrandTag[]
+  pieces      Piece[]
+  drops       Drop[]
+  ratings     BrandRating[]
+  users       UserBrand[]
+  listItems   ListItem[]
+  factReports FactReport[]
+}
+
+model BrandTag {
+  id      String @id @default(cuid())
+  name    String
+  brandId String
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId])
+}
+
+model BrandRating {
+  id        String   @id @default(cuid())
+  /// 0–10 score, derived from the member's ranking of brands in this kind (see lib/ranking.ts).
+  rating    Float
+  /// 0 loved, 1 fine, 2 not for me
+  bucket    Int      @default(0)
+  /// Sort order inside the bucket; lower is better. Fractional so inserts need no renumbering.
+  rankKey   Float    @default(0)
+  review    String?
+  userId    String
+  brandId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User           @relation(fields: [userId], references: [id])
+  brand   Brand          @relation(fields: [brandId], references: [id])
+  reports ReviewReport[]
+
+  @@unique([userId, brandId])
+  @@index([brandId])
+}
+
+model Piece {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  image       String?
+  category    String?
+  brandId     String
+  // Member who logged it; null for the seeded catalogue of signature pieces.
+  createdById String?
+  /// Order within the brand's catalogue (seeded pieces only).
+  position    Int?
+  createdAt   DateTime @default(now())
+
+  brand   Brand         @relation(fields: [brandId], references: [id])
+  ratings PieceRating[]
+  users   UserPiece[]
+  wears   Wear[]
+
+  @@index([brandId])
+}
+
+model PieceRating {
+  id            String        @id @default(cuid())
+  rating        Float
+  quality       Float?
+  trueToSize    SizingRating?
+  wouldBuyAgain Boolean?
+  review        String?
+  userId        String
+  pieceId       String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  piece Piece @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pieceId])
+}
+
+model Drop {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  date        DateTime
+  type        DropType @default(SEASONAL)
+  link        String?
+  brandId     String
+  createdAt   DateTime @default(now())
+
+  brand Brand @relation(fields: [brandId], references: [id])
+
+  @@index([date])
+}
+
+model UserBrand {
+  userId    String
+  brandId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  brand Brand @relation(fields: [brandId], references: [id])
+
+  @@id([userId, brandId])
+}
+
+model UserPiece {
+  userId    String
+  pieceId   String
+  status    PieceStatus @default(OWNED)
+  /// What the member paid, in whole US dollars. Private: only used for their own stats.
+  price     Int?
+  /// The size they own, as printed on the label ("M", "32x32", "UK 9"). Public, to help others size up.
+  size      String?
+  createdAt DateTime    @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  piece Piece @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, pieceId])
+}
+
+enum PriceRange {
+  BUDGET
+  MID
+  PREMIUM
+  LUXURY
+}
+
+enum SizingRating {
+  RUNS_SMALL
+  TRUE_TO_SIZE
+  RUNS_LARGE
+}
+
+enum DropType {
+  SEASONAL
+  COLLAB
+  LIMITED
+  RESTOCK
+  SALE
+}
+
+enum PieceStatus {
+  OWNED
+  WISHLIST
+  SOLD
+}
+
+/// A member's curated, ordered list of houses ("Quiet tailoring", "First pieces").
+model List {
+  id        String     @id @default(cuid())
+  userId    String
+  title     String
+  note      String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     ListItem[]
+
+  @@index([userId])
+}
+
+model ListItem {
+  listId    String
+  brandId   String
+  position  Int
+  createdAt DateTime @default(now())
+  list      List     @relation(fields: [listId], references: [id], onDelete: Cascade)
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@id([listId, brandId])
+  @@index([brandId])
+}
+
+/// One day a member wore a piece they own. At most one per piece per day.
+model Wear {
+  id        String   @id @default(cuid())
+  userId    String
+  pieceId   String
+  /// The day worn (UTC date, time ignored).
+  day       DateTime @db.Date
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  piece     Piece    @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pieceId, day])
+  @@index([userId, day])
+  @@index([pieceId])
+}
+
+/// A member's correction to a brand fact (made in, sustainability, fast fashion), for review.
+model FactReport {
+  id         String   @id @default(cuid())
+  brandId    String
+  userId     String?
+  field      String
+  suggestion String
+  source     String?
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+  brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+/// A member flagging a written review for moderation. One per member per review.
+model ReviewReport {
+  id        String      @id @default(cuid())
+  ratingId  String
+  userId    String
+  reason    String
+  status    String      @default("OPEN")
+  createdAt DateTime    @default(now())
+  rating    BrandRating @relation(fields: [ratingId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([ratingId, userId])
+  @@index([status, createdAt])
+}
+
+/// One question to "Ask the Archive", kept only to rate-limit the AI per member.
+model AiRequest {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

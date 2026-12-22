@@ -1,0 +1,2 @@
+# Shell scripts need LF line endings, on Windows too.
+.githooks/* text eol=lf
