@@ -29,6 +29,7 @@ model User {
   wears        Wear[]
   aiRequests   AiRequest[]
   factReports  FactReport[]
+  photos       PiecePhoto[]
   reports      ReviewReport[]
   following    Follow[]       @relation("following")
   followers    Follow[]       @relation("followers")
@@ -132,8 +133,35 @@ model Piece {
   ratings PieceRating[]
   users   UserPiece[]
   wears   Wear[]
+  photos  PiecePhoto[]
 
   @@index([brandId])
+}
+
+enum PhotoStatus {
+  PENDING
+  APPROVED
+}
+
+/// A member's photo of a piece they own, one per member per piece. Others see it once an admin approves it.
+/// Replacing a photo makes a new row, so an approval can never apply to a picture nobody checked.
+model PiecePhoto {
+  id        String      @id @default(cuid())
+  pieceId   String
+  userId    String
+  /// File name in the storage bucket (see lib/photos.ts).
+  path      String
+  width     Int
+  height    Int
+  status    PhotoStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+
+  piece Piece @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pieceId])
+  @@index([pieceId, status])
+  @@index([status, createdAt])
 }
 
 model PieceRating {

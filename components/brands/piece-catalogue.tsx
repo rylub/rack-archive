@@ -6,7 +6,7 @@ import { SignInButton } from "@clerk/nextjs";
 import { Check, Plus } from "lucide-react";
 import { addPiece, setPieceStatus, type PieceInput } from "@/app/actions";
 import { PieceForm } from "@/components/wardrobe/piece-form";
-import { Plate } from "@/components/brands/plate";
+import { PieceImage } from "@/components/brands/piece-image";
 import type { CataloguePiece } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
@@ -111,7 +111,7 @@ export function PieceCatalogue({
             return (
               <li key={p.id} className="flex flex-col rounded-lg border border-border bg-surface p-2.5">
                 <Link href={`/pieces/${p.id}`} className="group block">
-                  <Plate name={p.name} size="xs" className="aspect-[4/3] w-full rounded-md" />
+                  <PieceImage photo={p.photo} name={p.name} sizes="(min-width: 1024px) 300px, 50vw" className="aspect-[4/3] w-full rounded-md" />
                   <p className="mt-2 line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{p.name}</p>
                 </Link>
                 <p className="mt-0.5 text-xs text-foreground/50">

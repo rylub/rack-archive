@@ -34,7 +34,12 @@ export type CataloguePiece = {
   wanters: number;
   /** True for the seeded signature pieces; false when a member added it. */
   signature: boolean;
+  /** The newest approved photo from an owner. */
+  photo: string | null;
 };
+
+/** The viewer's own photo of a piece. `waiting` means only they can see it so far. */
+export type OwnPhoto = { url: string; waiting: boolean };
 
 export type DropView = {
   id: string;
@@ -87,6 +92,7 @@ export type PieceView = {
   wears?: number;
   lastWorn?: string | null;
   woreToday?: boolean;
+  photo?: OwnPhoto | null;
 };
 
 /** Aggregated from members' piece verdicts for one brand. */

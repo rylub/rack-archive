@@ -9,7 +9,17 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+// Members' photos are served from Supabase Storage.
+const photoHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: photoHost
+      ? [{ protocol: "https", hostname: photoHost, pathname: "/storage/v1/object/public/piece-photos/**" }]
+      : [],
+  },
+  // Photos are shrunk in the browser first, but can still pass the 1 MB default.
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { photoUrl } from "@/lib/photo-url";
 import { getViewer } from "@/lib/data/viewer";
 
 /** Everything Rack Archive holds about the signed-in member, as a JSON download. */
@@ -29,6 +30,7 @@ export async function GET() {
       pieceRatings: {
         select: { rating: true, quality: true, trueToSize: true, wouldBuyAgain: true, review: true, updatedAt: true, piece: { select: { id: true, name: true } } },
       },
+      photos: { select: { path: true, status: true, createdAt: true, piece: { select: { id: true, name: true } } } },
       wears: { select: { day: true, piece: { select: { id: true, name: true } } }, orderBy: { day: "asc" } },
       lists: { select: { title: true, note: true, createdAt: true, items: { orderBy: { position: "asc" }, select: { brand: { select: { slug: true, name: true } } } } } },
       following: { select: { createdAt: true, following: { select: { username: true } } } },
@@ -36,7 +38,8 @@ export async function GET() {
     },
   });
 
-  const body = JSON.stringify({ exportedAt: new Date().toISOString(), format: "rack-archive-export/1", ...data }, null, 2);
+  const photos = data?.photos.map(({ path, ...p }) => ({ ...p, url: photoUrl(path) }));
+  const body = JSON.stringify({ exportedAt: new Date().toISOString(), format: "rack-archive-export/1", ...data, photos }, null, 2);
   return new Response(body, {
     headers: {
       "Content-Type": "application/json; charset=utf-8",

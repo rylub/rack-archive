@@ -6,6 +6,9 @@ import { db } from "@/lib/db";
 import { getAdmin } from "@/lib/admin";
 import { Navbar } from "@/components/layout/navbar";
 import { PageHeader, Section } from "@/components/app/section";
+import { PieceImage } from "@/components/brands/piece-image";
+import { ModeratePhoto } from "@/components/admin/moderate-photo";
+import { photoUrl } from "@/lib/photo-url";
 import { Resolve } from "@/components/admin/resolve";
 import { ago } from "@/lib/format";
 
@@ -15,7 +18,13 @@ const FIELD: Record<string, string> = { madeIn: "Made in", ecoScore: "Sustainabi
 
 async function Queue() {
   if (!(await getAdmin())) notFound();
-  const [facts, reviews] = await Promise.all([
+  const photoInclude = {
+    user: { select: { username: true } },
+    piece: { select: { id: true, name: true, brand: { select: { name: true } } } },
+  } as const;
+  const [waiting, shown, facts, reviews] = await Promise.all([
+    db.piecePhoto.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 60, include: photoInclude }),
+    db.piecePhoto.findMany({ where: { status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 24, include: photoInclude }),
     db.factReport.findMany({
       where: { status: "OPEN" },
       orderBy: { createdAt: "asc" },
@@ -35,6 +44,34 @@ async function Queue() {
 
   return (
     <>
+      {[
+        { title: `Photos waiting · ${waiting.length}`, rows: waiting, empty: "No photos to check." },
+        { title: "Latest approved photos", rows: shown, empty: "None yet." },
+      ].map((group) => (
+        <Section key={group.title} title={group.title}>
+          {group.rows.length === 0 ? (
+            <p className="text-sm text-foreground/50">{group.empty}</p>
+          ) : (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+              {group.rows.map((p) => (
+                <li key={p.id}>
+                  <a href={photoUrl(p.path)} target="_blank" rel="noopener noreferrer">
+                    <PieceImage photo={photoUrl(p.path)} name={p.piece.name} sizes="(min-width: 1024px) 200px, 50vw" className="aspect-[4/5] w-full rounded-md ring-1 ring-border" />
+                  </a>
+                  <Link href={`/pieces/${p.piece.id}`} className="mt-1.5 block truncate text-sm font-medium hover:underline">
+                    {p.piece.brand.name} {p.piece.name}
+                  </Link>
+                  <p className="truncate text-xs text-foreground/50">
+                    {p.user.username} · {ago(p.createdAt.toISOString())}
+                  </p>
+                  <ModeratePhoto id={p.id} waiting={p.status === "PENDING"} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      ))}
+
       <Section title={`Reported reviews · ${reviews.length}`}>
         {reviews.length === 0 ? (
           <p className="text-sm text-foreground/50">Nothing to review.</p>

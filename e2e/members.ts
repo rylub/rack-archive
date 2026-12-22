@@ -2,6 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
+import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 
 /** Every test member's username starts with this; cleanup only ever touches these. */
@@ -28,8 +29,7 @@ async function clerk<T>(method: string, path: string, body?: unknown): Promise<T
   return res.json() as Promise<T>;
 }
 
-export async function createMember(): Promise<Member> {
-  const username = `${PREFIX}${randomBytes(5).toString("hex")}`;
+export async function createMember(username = `${PREFIX}${randomBytes(5).toString("hex")}`): Promise<Member> {
   const { id } = await clerk<{ id: string }>("POST", "/users", {
     email_address: [`${username}+clerk_test@example.com`],
     username,
@@ -41,12 +41,18 @@ export async function createMember(): Promise<Member> {
   return { clerkId: id, username, ticket: token };
 }
 
+/** The stored photo files. */
+export const photoFiles = () =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } }).storage.from("piece-photos");
+
 /** Removes a test member's rows and Clerk login. Mirrors deleteAccount in app/actions.ts. */
 export async function deleteMember({ clerkId, username }: Pick<Member, "clerkId" | "username">) {
   if (!username.startsWith(PREFIX)) throw new Error(`Refusing to delete ${username}: not a test member.`);
   const user = await db.user.findUnique({ where: { clerkId } });
   if (user) {
     const userId = user.id;
+    const photos = await db.piecePhoto.findMany({ where: { userId }, select: { path: true } });
+    if (photos.length) await photoFiles().remove(photos.map((p) => p.path));
     await db.$transaction([
       db.wear.deleteMany({ where: { userId } }),
       db.pieceRating.deleteMany({ where: { userId } }),

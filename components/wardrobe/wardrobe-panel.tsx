@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { addPiece, removePiece, setPieceStatus, updatePiece, type PieceInput } from "@/app/actions";
 import { PieceForm } from "@/components/wardrobe/piece-form";
+import { PieceImage } from "@/components/brands/piece-image";
+import { PhotoControl } from "@/components/wardrobe/photo-control";
 import { WearControls } from "@/components/wardrobe/wear-controls";
 import { StarRating } from "@/components/ui/star-rating";
 import { FIT_LABELS } from "@/lib/data/pieces";
@@ -83,23 +85,27 @@ export function WardrobePanel({
                 />
               ) : (
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                  <div className="min-w-0">
-                    <Link href={`/pieces/${p.id}`} className="text-sm font-medium hover:underline">
-                      {p.name}
-                    </Link>
-                    <p className="mt-0.5 text-xs text-foreground/50">
-                      {!brand && (
-                        <>
-                          <Link href={`/brands/${p.brandSlug}`} className="underline-offset-4 hover:underline">
-                            {p.brandName}
-                          </Link>
-                          {" · "}
-                        </>
-                      )}
-                      {p.category}
-                    </p>
-                    <div className="mt-1.5">
-                      <Verdict p={p} />
+                  <div className="flex min-w-0 gap-3">
+                    {p.photo && (
+                      <PieceImage photo={p.photo.url} name={p.name} sizes="64px" className="h-20 w-16 shrink-0 rounded-md ring-1 ring-border" />
+                    )}
+                    <div className="min-w-0">
+                      <Link href={`/pieces/${p.id}`} className="text-sm font-medium hover:underline">
+                        {p.name}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-foreground/50">
+                        {!brand && (
+                          <>
+                            <Link href={`/brands/${p.brandSlug}`} className="underline-offset-4 hover:underline">
+                              {p.brandName}
+                            </Link>
+                            {" · "}
+                          </>
+                        )}
+                        {p.category}
+                      </p>
+                      <div className="mt-1.5">
+                        <Verdict p={p} />
                     </div>
                     {p.status === "OWNED" && p.wears !== undefined && (
                       <WearControls
@@ -111,6 +117,7 @@ export function WardrobePanel({
                         size={p.size ?? null}
                       />
                     )}
+                    {p.status === "OWNED" && p.photo !== undefined && <PhotoControl pieceId={p.id} name={p.name} photo={p.photo} />}
                     {p.status === "WISHLIST" && (
                       <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-foreground/50">
                         <span>Where to buy:</span>
@@ -132,6 +139,7 @@ export function WardrobePanel({
                         &ldquo;{p.review}&rdquo;
                       </p>
                     )}
+                    </div>
                   </div>
                   <div className="flex shrink-0 gap-4 sm:pt-0.5">
                     {p.status === "WISHLIST" && (

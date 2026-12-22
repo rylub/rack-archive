@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
+import { photoUrl } from "@/lib/photo-url";
 import { isBucket, placeOf, LOVED_FROM, type Bucket } from "@/lib/ranking";
 import { MIN_SHARED, neighbourPicks } from "@/lib/taste";
 import type { BrandView, DropLabel, FeedItem, FollowState, MemberRef, Notices, PieceView, ViewerBrandState } from "@/lib/data/types";
@@ -188,6 +189,7 @@ export async function getViewerPieces(brandId?: string): Promise<PieceView[] | n
           brand: { select: { slug: true, name: true } },
           ratings: { where: { userId: user.id } },
           wears: { where: { userId: user.id }, orderBy: { day: "desc" }, select: { day: true } },
+          photos: { where: { userId: user.id }, select: { path: true, status: true } },
         },
       },
     },
@@ -213,6 +215,7 @@ export async function getViewerPieces(brandId?: string): Promise<PieceView[] | n
       wears: piece.wears.length,
       lastWorn,
       woreToday: lastWorn === today,
+      photo: piece.photos[0] ? { url: photoUrl(piece.photos[0].path), waiting: piece.photos[0].status === "PENDING" } : null,
     };
   });
 }
