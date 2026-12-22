@@ -1,69 +1,101 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import Link from "next/link";
+import { getAllBrands, getPopularBrands, getRecentlyLogged, getUpcomingDrops } from "@/lib/data/queries";
+import { getFeed, getViewerStats } from "@/lib/data/viewer";
+import { HomeView } from "@/components/home/home-view";
+import { ForYou } from "@/components/home/for-you";
+import { Section, Stats } from "@/components/app/section";
+import { FeedLine } from "@/components/feed/feed-line";
+import { StreakBar } from "@/components/wardrobe/streak-bar";
 
-export default function Home() {
+// Signed-in members see their numbers first. Visitors get nothing here.
+async function You() {
+  const stats = await getViewerStats();
+  if (!stats) return null;
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 md:pt-8">
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <h1 className="text-xl font-semibold tracking-tight">Welcome back, {stats.name}</h1>
+        <Link href="/collection" className="text-xs font-medium text-foreground/55 hover:text-foreground">
+          Your collection
+        </Link>
+      </div>
+      <Stats
+        items={[
+          { label: "Brands liked", value: stats.liked, href: "/collection" },
+          { label: "Pieces owned", value: stats.owned, href: "/collection#pieces" },
+          { label: "Lists", value: stats.lists, href: "/collection#lists" },
+          { label: "Avg score", value: stats.avgRating?.toFixed(1) ?? "–", href: "/collection#ratings" },
+        ]}
+      />
+      {stats.owned > 0 && <StreakBar streak={stats.streak} />}
+    </section>
+  );
+}
+
+// The latest from members the viewer follows.
+async function Friends() {
+  const feed = await getFeed(6);
+  if (!feed) return null;
+  return (
+    <Section title="From friends" href="/feed" more="Feed">
+      {feed.items.length === 0 ? (
+        <p className="text-sm text-foreground/55">
+          {feed.followingCount === 0
+            ? "Follow members whose taste you trust and their ratings will show up here."
+            : "Nothing new from the members you follow."}{" "}
+          <Link href="/feed" className="font-medium text-foreground hover:underline">
+            Find members
+          </Link>
+        </p>
+      ) : (
+        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+          {feed.items.map((item) => (
+            <FeedLine key={item.id} item={item} />
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+export default async function HomePage() {
+  const [brands, popular, logged, upcoming] = await Promise.all([
+    getAllBrands(),
+    getPopularBrands(16),
+    getRecentlyLogged(9),
+    getUpcomingDrops(6),
+  ]);
+  const topRated = brands
+    .filter((b) => b.rating !== null)
+    .sort((a, b) => b.rating! - a.rating! || b.ratingCount - a.ratingCount)
+    .slice(0, 6);
+  const counts = new Map<string, number>();
+  for (const b of brands) if (b.category) counts.set(b.category, (counts.get(b.category) ?? 0) + 1);
+  const kinds = [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <HomeView
+      popular={popular}
+      topRated={topRated}
+      logged={logged}
+      upcoming={upcoming}
+      kinds={kinds}
+      you={
+        <Suspense fallback={null}>
+          <You />
+        </Suspense>
+      }
+      friends={
+        <Suspense fallback={null}>
+          <Friends />
+        </Suspense>
+      }
+      forYou={
+        <Suspense fallback={null}>
+          <ForYou />
+        </Suspense>
+      }
+    />
   );
 }
