@@ -34,7 +34,7 @@ export type CataloguePiece = {
   wanters: number;
   /** True for the seeded signature pieces; false when a member added it. */
   signature: boolean;
-  /** The newest approved photo from an owner. */
+  /** The newest approved photo from an owner, or an openly licensed one. */
   photo: string | null;
 };
 

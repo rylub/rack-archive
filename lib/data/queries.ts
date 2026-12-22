@@ -3,6 +3,7 @@ import { tallySizes } from "@/lib/sizes";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { photoUrl } from "@/lib/photo-url";
+import { STOCK_PHOTOS, stockPhotoUrl, type StockPhoto } from "@/lib/data/stock-photos";
 import type { BrandView, CataloguePiece, DropLabel, DropView, FitLabel, FitReport, ListSummary, ListView, MemberProfile, PriceLabel, ReviewView } from "@/lib/data/types";
 
 // Catalogue reads are shared by every visitor, so they're cached and tagged.
@@ -363,7 +364,7 @@ export async function getBrandPieces(brandId: string): Promise<CataloguePiece[]>
       owners: p.users.filter((u) => u.status === "OWNED").length,
       wanters: p.users.filter((u) => u.status === "WISHLIST").length,
       signature: p.createdById === null,
-      photo: p.photos[0] ? photoUrl(p.photos[0].path) : null,
+      photo: p.photos[0] ? photoUrl(p.photos[0].path) : stockPhotoUrl(p.id),
       position: p.position ?? 999,
     }))
     .sort((a, b) => Number(b.signature) - Number(a.signature) || a.position - b.position || b.owners - a.owners)
@@ -446,6 +447,8 @@ export async function getRecentlyLogged(limit = 12): Promise<LoggedItem[]> {
 export type PieceDetail = {
   /** Approved photos from owners, newest first. */
   photos: { id: string; url: string; by: string; username: string }[];
+  /** An openly licensed photo, shown until an owner adds one. */
+  stock: (StockPhoto & { url: string }) | null;
   id: string;
   name: string;
   category: string | null;
@@ -514,6 +517,7 @@ export async function getPiece(id: string): Promise<PieceDetail | null> {
     category: p.category,
     signature: p.createdById === null,
     photos: p.photos.map((x) => ({ id: x.id, url: photoUrl(x.path), by: x.user.displayName ?? "A member", username: x.user.username })),
+    stock: stockPhotoUrl(p.id) ? { ...STOCK_PHOTOS[p.id], url: stockPhotoUrl(p.id)! } : null,
     brand,
     owners: p.users.filter((u) => u.status === "OWNED").length,
     wanters: p.users.filter((u) => u.status === "WISHLIST").length,

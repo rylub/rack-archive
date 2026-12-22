@@ -177,7 +177,7 @@ export async function getRecommendations(allBrands: BrandView[], limit = 4): Pro
 
 /** The member's wardrobe, optionally just the pieces from one brand. Null when signed out. */
 export async function getViewerPieces(brandId?: string): Promise<PieceView[] | null> {
-  const user = await getViewer();
+  const user = await ensureViewer(); // a new member's first page isn't "signed out"
   if (!user) return null;
 
   const rows = await db.userPiece.findMany({

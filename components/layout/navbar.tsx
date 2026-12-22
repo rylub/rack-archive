@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mark } from "@/components/layout/mark";
 import { usePathname } from "next/navigation";
 import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 import { Suspense, useEffect, useState } from "react";
@@ -90,7 +91,8 @@ function NavbarView({ pathname }: { pathname: string }) {
             />
           </button>
 
-          <Link href="/" className="whitespace-nowrap font-serif text-lg font-semibold tracking-tight text-foreground">
+          <Link href="/" className="flex items-center gap-1.5 whitespace-nowrap font-serif text-lg font-semibold tracking-tight text-foreground">
+            <Mark className="h-5 w-5 shrink-0" />
             Rack Archive
           </Link>
 

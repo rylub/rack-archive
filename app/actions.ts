@@ -615,12 +615,10 @@ async function photoPaths(where: { userId: string; pieceId?: string }) {
   return (await db.piecePhoto.findMany({ where, select: { path: true } })).map((p) => p.path);
 }
 
-/** Add or replace the member's photo of a piece they own. Hidden from others until an admin approves it. */
+/** Add or replace the member's photo of a piece, marking it as owned. Hidden from others until an admin approves it. */
 export async function uploadPiecePhoto(pieceId: string, form: FormData): Promise<Result> {
   const user = await ensureViewer();
   if (!user) return SIGN_IN;
-  const owned = await db.userPiece.findUnique({ where: { userId_pieceId: { userId: user.id, pieceId } } });
-  if (owned?.status !== "OWNED") return { ok: false, error: "Mark the piece as owned first." };
   if (await overLimit((since) => db.piecePhoto.count({ where: { userId: user.id, createdAt: { gte: since } } }), 30)) return SLOW_DOWN;
 
   const file = form.get("photo");
@@ -628,6 +626,13 @@ export async function uploadPiecePhoto(pieceId: string, form: FormData): Promise
   if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "That photo is too large. Try one under 4 MB." };
   const photo = await preparePhoto(Buffer.from(await file.arrayBuffer()));
   if (!photo) return { ok: false, error: "That file isn't a photo we can read. Try a JPEG or PNG." };
+
+  // It's a photo of theirs, so they own it.
+  const mine = await db.userPiece.findUnique({ where: { userId_pieceId: { userId: user.id, pieceId } } });
+  if (mine?.status !== "OWNED") {
+    const res = await setPieceStatus(pieceId, "OWNED");
+    if (!res.ok) return res;
+  }
 
   let path: string;
   try {
