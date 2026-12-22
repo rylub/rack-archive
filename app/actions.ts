@@ -6,6 +6,7 @@ import { ensureViewer } from "@/lib/data/viewer";
 import { TAGS } from "@/lib/data/queries";
 import { PIECE_TYPES } from "@/lib/data/pieces";
 import { clerkClient } from "@clerk/nextjs/server";
+import { preparePhoto, removeStoredPhotos, storePhoto } from "@/lib/photos";
 import { appendKeys, matchBrands, parseImport, MAX_IMPORT } from "@/lib/import";
 import { isBucket, placeOf, planPlacement, scoreAll, scoreChanges, sortRanked, type Bucket, type Ranked } from "@/lib/ranking";
 
@@ -309,8 +310,10 @@ export async function updatePiece(pieceId: string, input: PieceInput): Promise<R
   const c = cleanPiece(input);
   if ("error" in c) return { ok: false, error: c.error! };
 
+  const photos = c.status === "WISHLIST" ? await photoPaths({ userId: user.id, pieceId }) : [];
   await db.$transaction(async (tx) => {
     const piece = await tx.piece.findUnique({ where: { id: pieceId }, select: { createdById: true } });
+    if (c.status === "WISHLIST") await tx.piecePhoto.deleteMany({ where: { userId: user.id, pieceId } });
     if (piece?.createdById === user.id) await tx.piece.update({ where: { id: pieceId }, data: c.piece });
     await tx.userPiece.update({
       where: { userId_pieceId: { userId: user.id, pieceId } },
@@ -330,6 +333,7 @@ export async function updatePiece(pieceId: string, input: PieceInput): Promise<R
       });
     }
   });
+  await removeStoredPhotos(photos);
   updateTag(TAGS.brands);
   return { ok: true };
 }
@@ -339,7 +343,9 @@ export async function removePiece(pieceId: string): Promise<Result> {
   const user = await ensureViewer();
   if (!user) return SIGN_IN;
 
+  const photos = await photoPaths({ userId: user.id, pieceId });
   await db.$transaction(async (tx) => {
+    await tx.piecePhoto.deleteMany({ where: { userId: user.id, pieceId } });
     await tx.pieceRating.deleteMany({ where: { userId: user.id, pieceId } });
     await tx.wear.deleteMany({ where: { userId: user.id, pieceId } });
     await tx.userPiece.deleteMany({ where: { userId: user.id, pieceId } });
@@ -347,6 +353,7 @@ export async function removePiece(pieceId: string): Promise<Result> {
     const piece = await tx.piece.findUnique({ where: { id: pieceId }, select: { createdById: true } });
     if (others === 0 && piece?.createdById === user.id) await tx.piece.delete({ where: { id: pieceId } });
   });
+  await removeStoredPhotos(photos);
   updateTag(TAGS.brands);
   return { ok: true };
 }
@@ -368,20 +375,23 @@ export async function setPieceStatus(pieceId: string, status: Status | null): Pr
   if (!existing && (await db.userPiece.count({ where: { userId: user.id } })) >= 500) {
     return { ok: false, error: "Your wardrobe is full — remove a piece first." };
   }
+  const photos = status === "WISHLIST" ? await photoPaths({ userId: user.id, pieceId }) : [];
   await db.$transaction([
     db.userPiece.upsert({
       where: { userId_pieceId: { userId: user.id, pieceId } },
       create: { userId: user.id, pieceId, status },
       update: status === "WISHLIST" ? { status, price: null, size: null } : { status },
     }),
-    // Only owners rate and wear pieces.
+    // Only owners rate, wear and photograph pieces.
     ...(status === "WISHLIST"
       ? [
+          db.piecePhoto.deleteMany({ where: { userId: user.id, pieceId } }),
           db.pieceRating.deleteMany({ where: { userId: user.id, pieceId } }),
           db.wear.deleteMany({ where: { userId: user.id, pieceId } }),
         ]
       : []),
   ]);
+  await removeStoredPhotos(photos);
   updateTag(TAGS.brands);
   return { ok: true, data: status };
 }
@@ -597,6 +607,62 @@ export async function toggleWear(pieceId: string, day?: string): Promise<Result<
   return { ok: true, data: true };
 }
 
+// ── Photos of owned pieces ──────────────────────────────────────────────────
+
+const MAX_PHOTO_BYTES = 4_000_000;
+
+async function photoPaths(where: { userId: string; pieceId?: string }) {
+  return (await db.piecePhoto.findMany({ where, select: { path: true } })).map((p) => p.path);
+}
+
+/** Add or replace the member's photo of a piece they own. Hidden from others until an admin approves it. */
+export async function uploadPiecePhoto(pieceId: string, form: FormData): Promise<Result> {
+  const user = await ensureViewer();
+  if (!user) return SIGN_IN;
+  const owned = await db.userPiece.findUnique({ where: { userId_pieceId: { userId: user.id, pieceId } } });
+  if (owned?.status !== "OWNED") return { ok: false, error: "Mark the piece as owned first." };
+  if (await overLimit((since) => db.piecePhoto.count({ where: { userId: user.id, createdAt: { gte: since } } }), 30)) return SLOW_DOWN;
+
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a photo first." };
+  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "That photo is too large. Try one under 4 MB." };
+  const photo = await preparePhoto(Buffer.from(await file.arrayBuffer()));
+  if (!photo) return { ok: false, error: "That file isn't a photo we can read. Try a JPEG or PNG." };
+
+  let path: string;
+  try {
+    path = await storePhoto(photo.data);
+  } catch (err) {
+    console.error("[photos] upload", err);
+    return { ok: false, error: "Photos aren't available right now. Try again shortly." };
+  }
+  const old = await photoPaths({ userId: user.id, pieceId });
+  try {
+    await db.$transaction([
+      db.piecePhoto.deleteMany({ where: { userId: user.id, pieceId } }),
+      db.piecePhoto.create({ data: { userId: user.id, pieceId, path, width: photo.width, height: photo.height } }),
+    ]);
+  } catch (err) {
+    await removeStoredPhotos([path]); // e.g. the same photo sent twice at once
+    console.error("[photos] save", err);
+    return { ok: false, error: "The photo didn't save. Try again." };
+  }
+  await removeStoredPhotos(old);
+  updateTag(TAGS.brands);
+  return { ok: true };
+}
+
+/** Delete the member's own photo of a piece. */
+export async function removePiecePhoto(pieceId: string): Promise<Result> {
+  const user = await ensureViewer();
+  if (!user) return SIGN_IN;
+  const paths = await photoPaths({ userId: user.id, pieceId });
+  await db.piecePhoto.deleteMany({ where: { userId: user.id, pieceId } });
+  await removeStoredPhotos(paths);
+  updateTag(TAGS.brands);
+  return { ok: true };
+}
+
 // ── Trust: fact corrections and review reports ─────────────────────────────
 
 const FACT_FIELDS = ["madeIn", "ecoScore", "fastFashion", "other"] as const;
@@ -654,6 +720,7 @@ export async function deleteAccount(confirm: string): Promise<Result> {
   if (confirm.trim() !== user.username) return { ok: false, error: `Type ${user.username} to confirm.` };
 
   const userId = user.id;
+  const photos = await photoPaths({ userId });
   await db.$transaction(async (tx) => {
     // Pieces only this member logged, and nobody else has, go too.
     const own = await tx.piece.findMany({ where: { createdById: userId, users: { every: { userId } } }, select: { id: true } });
@@ -663,8 +730,9 @@ export async function deleteAccount(confirm: string): Promise<Result> {
     await tx.piece.deleteMany({ where: { id: { in: own.map((p) => p.id) } } });
     await tx.brandRating.deleteMany({ where: { userId } });
     await tx.userBrand.deleteMany({ where: { userId } });
-    await tx.user.delete({ where: { id: userId } });
+    await tx.user.delete({ where: { id: userId } }); // photo rows go with it
   });
+  await removeStoredPhotos(photos);
   try {
     await (await clerkClient()).users.deleteUser(user.clerkId);
   } catch {
@@ -675,6 +743,22 @@ export async function deleteAccount(confirm: string): Promise<Result> {
 }
 
 // ── Moderation (admins only) ───────────────────────────────────────────────
+
+/** Show a member's photo to everyone, or delete it for good. */
+export async function moderatePhoto(id: string, outcome: "approve" | "remove"): Promise<Result> {
+  const { getAdmin } = await import("@/lib/admin");
+  if (!(await getAdmin())) return { ok: false, error: "Admins only." };
+  const photo = await db.piecePhoto.findUnique({ where: { id }, select: { path: true } });
+  if (!photo) return { ok: false, error: "The member has replaced or removed that photo." };
+  if (outcome === "approve") {
+    await db.piecePhoto.updateMany({ where: { id }, data: { status: "APPROVED" } });
+  } else {
+    await db.piecePhoto.deleteMany({ where: { id } });
+    await removeStoredPhotos([photo.path]);
+  }
+  updateTag(TAGS.brands);
+  return { ok: true };
+}
 
 /**
  * Close a report. For a review report, "remove" also deletes the review text (the score stays).

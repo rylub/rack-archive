@@ -7,7 +7,8 @@ import { getBrandPieces, getPiece } from "@/lib/data/queries";
 import { getViewerPieces } from "@/lib/data/viewer";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { Plate } from "@/components/brands/plate";
+import { PieceImage } from "@/components/brands/piece-image";
+import { PhotoControl } from "@/components/wardrobe/photo-control";
 import { Section, Stats } from "@/components/app/section";
 import { PieceActions } from "@/components/brands/piece-actions";
 import { WearControls } from "@/components/wardrobe/wear-controls";
@@ -28,7 +29,12 @@ export async function generateMetadata({ params }: PageProps<"/pieces/[id]">): P
   return {
     title: `${piece.brand.name} ${piece.name} — Rack Archive`,
     description,
-    openGraph: { title: `${piece.brand.name} ${piece.name}`, description, url: `/pieces/${piece.id}` },
+    openGraph: {
+      title: `${piece.brand.name} ${piece.name}`,
+      description,
+      url: `/pieces/${piece.id}`,
+      ...(piece.photos[0] && { images: [piece.photos[0].url] }),
+    },
   };
 }
 
@@ -67,6 +73,8 @@ async function Viewer({ pieceId, brandId }: { pieceId: string; brandId: string }
       {p?.status === "OWNED" && (
         <WearControls pieceId={p.id} wears={p.wears ?? 0} woreToday={p.woreToday ?? false} lastWorn={p.lastWorn ?? null} price={p.price ?? null} size={p.size ?? null} />
       )}
+      {p?.photo && <PieceImage photo={p.photo.url} name={`Your ${p.name}`} sizes="64px" className="h-20 w-16 rounded-md ring-1 ring-border" />}
+      {p?.status === "OWNED" && <PhotoControl pieceId={p.id} name={p.name} photo={p.photo ?? null} />}
     </div>
   );
 }
@@ -87,7 +95,13 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
         ])}
       />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-4 sm:px-6 md:grid-cols-[220px_1fr]">
-        <Plate name={piece.name} size="md" className="aspect-[4/5] w-full max-w-[220px] rounded-lg ring-1 ring-border" />
+        <PieceImage
+          photo={piece.photos[0]?.url}
+          name={piece.name}
+          sizes="220px"
+          plate="md"
+          className="aspect-[4/5] w-full max-w-[220px] rounded-lg ring-1 ring-border"
+        />
         <div className="min-w-0">
           <Link href={`/brands/${piece.brand.slug}`} className="text-sm font-medium text-foreground/60 hover:text-foreground hover:underline">
             {piece.brand.name}
@@ -123,6 +137,23 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
           ]}
         />
       </Section>
+
+      {piece.photos.length > 0 && (
+        <Section title={`Photos from owners · ${piece.photos.length}`}>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {piece.photos.map((x) => (
+              <li key={x.id}>
+                <a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${x.by}'s photo`}>
+                  <PieceImage photo={x.url} name={`${piece.name}, photo by ${x.by}`} sizes="(min-width: 1024px) 200px, 50vw" className="aspect-[4/5] w-full rounded-md ring-1 ring-border" />
+                </a>
+                <Link href={`/members/${x.username}`} className="mt-1 block truncate text-xs text-foreground/55 hover:underline">
+                  {x.by}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section title="Fit and sizes">
         <div className="grid gap-6 md:grid-cols-2">
@@ -188,7 +219,7 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
             {more.map((p) => (
               <li key={p.id}>
                 <Link href={`/pieces/${p.id}`} className="block rounded-lg border border-border bg-surface p-2.5 transition-colors hover:border-foreground/30">
-                  <Plate name={p.name} size="xs" className="aspect-[4/3] w-full rounded-md" />
+                  <PieceImage photo={p.photo} name={p.name} sizes="(min-width: 640px) 300px, 50vw" className="aspect-[4/3] w-full rounded-md" />
                   <p className="mt-2 truncate text-sm font-medium">{p.name}</p>
                   <p className="text-xs text-foreground/50">{p.owners} own · {p.wanters} want</p>
                 </Link>

@@ -11,7 +11,7 @@ export default function Privacy() {
       <h2>What we store</h2>
       <ul>
         <li>Your account: name, username, email and profile picture, through our sign-in provider, Clerk.</li>
-        <li>What you log: brands you like and rate, reviews, pieces you own or want, the price you paid, the days you wear them, lists, and who you follow.</li>
+        <li>What you log: brands you like and rate, reviews, pieces you own or want, the price you paid, the days you wear them, lists, photos you add, and who you follow.</li>
         <li>Corrections and reports you send us.</li>
       </ul>
       <h2>What&apos;s public</h2>
@@ -19,6 +19,10 @@ export default function Privacy() {
         By default your profile, likes, ratings, reviews, owned pieces, wear diary and lists are public. <strong>Prices you paid are never shown to anyone
         else.</strong> Your wishlist stays private. You can make your whole profile private from your collection page: then only you see it, and
         your activity stays out of other people&apos;s feeds. Reviews stay on brand pages, without a link to you.
+      </p>
+      <p>
+        Photos of your pieces are checked before anyone else sees them, then shown on the piece&apos;s page with your name. We remove the hidden
+        details cameras add, such as where a photo was taken. Remove a photo, or make your profile private, and it comes off the site.
       </p>
       <h2>What we use it for</h2>
       <p>To run the app: your collection and stats, recommendations, your friends&apos; feed and notifications. We don&apos;t sell your data.</p>
@@ -35,7 +39,7 @@ export default function Privacy() {
         <li>Delete your account from the same place. It removes everything you logged and your login, immediately.</li>
       </ul>
       <h2>Where it lives</h2>
-      <p>Data is stored with Supabase (database) and served by Vercel, both in the United States.</p>
+      <p>Data is stored with Supabase (database and photos) and served by Vercel, both in the United States.</p>
       {contact && (
         <>
           <h2>Contact</h2>

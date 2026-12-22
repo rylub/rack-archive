@@ -2,11 +2,15 @@ import "server-only";
 import { tallySizes } from "@/lib/sizes";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
+import { photoUrl } from "@/lib/photo-url";
 import type { BrandView, CataloguePiece, DropLabel, DropView, FitLabel, FitReport, ListSummary, ListView, MemberProfile, PriceLabel, ReviewView } from "@/lib/data/types";
 
 // Catalogue reads are shared by every visitor, so they're cached and tagged.
 // Server actions call updateTag(...) after a write so members see their change at once.
 export const TAGS = { brands: "brands", drops: "drops" } as const;
+
+/** Photos everyone may see: approved, and not from a private member. */
+const PUBLIC_PHOTO = { status: "APPROVED", user: { isPrivate: false } } as const;
 
 const PRICE: Record<string, PriceLabel> = { BUDGET: "Budget", MID: "Mid", PREMIUM: "Premium", LUXURY: "Luxury" };
 const title = (s: string) => (s.charAt(0) + s.slice(1).toLowerCase()) as DropLabel;
@@ -348,6 +352,7 @@ export async function getBrandPieces(brandId: string): Promise<CataloguePiece[]>
       createdById: true,
       position: true,
       users: { select: { status: true, user: { select: { isPrivate: true } } } },
+      photos: { where: PUBLIC_PHOTO, orderBy: { createdAt: "desc" }, take: 1, select: { path: true } },
     },
   });
   return rows
@@ -358,6 +363,7 @@ export async function getBrandPieces(brandId: string): Promise<CataloguePiece[]>
       owners: p.users.filter((u) => u.status === "OWNED").length,
       wanters: p.users.filter((u) => u.status === "WISHLIST").length,
       signature: p.createdById === null,
+      photo: p.photos[0] ? photoUrl(p.photos[0].path) : null,
       position: p.position ?? 999,
     }))
     .sort((a, b) => Number(b.signature) - Number(a.signature) || a.position - b.position || b.owners - a.owners)
@@ -438,6 +444,8 @@ export async function getRecentlyLogged(limit = 12): Promise<LoggedItem[]> {
 }
 
 export type PieceDetail = {
+  /** Approved photos from owners, newest first. */
+  photos: { id: string; url: string; by: string; username: string }[];
   id: string;
   name: string;
   category: string | null;
@@ -469,6 +477,12 @@ export async function getPiece(id: string): Promise<PieceDetail | null> {
       brandId: true,
       users: { select: { status: true, size: true } },
       _count: { select: { wears: true } },
+      photos: {
+        where: PUBLIC_PHOTO,
+        orderBy: { createdAt: "desc" },
+        take: 12,
+        select: { id: true, path: true, user: { select: { displayName: true, username: true } } },
+      },
       ratings: {
         orderBy: { updatedAt: "desc" },
         select: {
@@ -499,6 +513,7 @@ export async function getPiece(id: string): Promise<PieceDetail | null> {
     name: p.name,
     category: p.category,
     signature: p.createdById === null,
+    photos: p.photos.map((x) => ({ id: x.id, url: photoUrl(x.path), by: x.user.displayName ?? "A member", username: x.user.username })),
     brand,
     owners: p.users.filter((u) => u.status === "OWNED").length,
     wanters: p.users.filter((u) => u.status === "WISHLIST").length,

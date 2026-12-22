@@ -28,6 +28,7 @@ Already know your order? Paste a list at `/rank/import`. The logic is in `lib/ra
 - **Brands** (157, including 11 fast-fashion): facts, member rankings and reviews, fit reports, sustainability and "made in" estimates, side-by-side compare, "buy it used" links
 - **Pieces**: four signature pieces per brand plus any member adds; owner counts, sizes, fit, reviews
 - **Your collection**: liked brands in folders by kind, wardrobe value, price paid, cost per wear, wear streaks, year in review
+- **Photos**: owners add photos of their pieces; location data is stripped and each is approved in `/admin` before others see it
 - **Social**: follow members, feed, lists, taste match
 - **Trust**: report a review, suggest a fact correction (with a source), admin queue, data export, account deletion
 - **Ask the Archive**: Gemini-backed chat, rate limited per member

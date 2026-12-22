@@ -3,7 +3,7 @@ import { createMember, deleteMember, type Member } from "./members";
 
 type Fixtures = {
   /** Makes a throwaway member; removed after the test, pass or fail. */
-  newMember: () => Promise<Member>;
+  newMember: (username?: string) => Promise<Member>;
   /** Uncaught errors on `page`. Any left at the end fail the test. */
   pageErrors: string[];
 };
@@ -11,8 +11,8 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   newMember: async ({}, provide) => {
     const made: Member[] = [];
-    await provide(async () => {
-      const m = await createMember();
+    await provide(async (username) => {
+      const m = await createMember(username);
       made.push(m);
       return m;
     });
