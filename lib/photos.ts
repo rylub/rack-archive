@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { PHOTO_BUCKET } from "@/lib/photo-url";
+import { PHOTO_BUCKET, PRIVATE_BUCKET } from "@/lib/photo-url";
 
 const MAX_SIDE = 1400;
 const FORMATS = new Set(["jpeg", "png", "webp"]);
@@ -34,13 +34,13 @@ export async function preparePhoto(input: Buffer) {
 }
 
 /** Store a prepared photo and return its path. Creates the bucket the first time. */
-export async function storePhoto(data: Buffer) {
+export async function storePhoto(data: Buffer, bucket = PHOTO_BUCKET) {
   const s = storage();
   const path = `${randomUUID()}.webp`;
-  const put = () => s.from(PHOTO_BUCKET).upload(path, data, { contentType: "image/webp", cacheControl: "31536000" });
+  const put = () => s.from(bucket).upload(path, data, { contentType: "image/webp", cacheControl: "31536000" });
   let { error } = await put();
   if (error && /bucket not found/i.test(error.message)) {
-    await s.createBucket(PHOTO_BUCKET, { public: true, fileSizeLimit: "5MB", allowedMimeTypes: ["image/webp"] });
+    await s.createBucket(bucket, { public: bucket === PHOTO_BUCKET, fileSizeLimit: "5MB", allowedMimeTypes: ["image/webp"] });
     ({ error } = await put());
   }
   if (error) throw error;
@@ -48,12 +48,19 @@ export async function storePhoto(data: Buffer) {
 }
 
 /** Delete stored files. The rows are already gone, so a failure is logged rather than shown. */
-export async function removeStoredPhotos(paths: string[]) {
+export async function removeStoredPhotos(paths: string[], bucket = PHOTO_BUCKET) {
   if (paths.length === 0) return;
   try {
-    const { error } = await storage().from(PHOTO_BUCKET).remove(paths);
+    const { error } = await storage().from(bucket).remove(paths);
     if (error) throw error;
   } catch (err) {
     console.error("[photos] could not delete", paths, err);
   }
+}
+
+/** A file from the private bucket, or null. Check who's asking before calling this. */
+export async function readPrivatePhoto(path: string) {
+  const { data, error } = await storage().from(PRIVATE_BUCKET).download(path);
+  if (error) console.error("[photos] private read", error);
+  return data;
 }

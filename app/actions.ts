@@ -1,12 +1,14 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { ensureViewer } from "@/lib/data/viewer";
 import { TAGS } from "@/lib/data/queries";
 import { PIECE_TYPES } from "@/lib/data/pieces";
 import { clerkClient } from "@clerk/nextjs/server";
 import { preparePhoto, removeStoredPhotos, storePhoto } from "@/lib/photos";
+import { PRIVATE_BUCKET } from "@/lib/photo-url";
+import { fetchImage } from "@/lib/fetch-image";
 import { appendKeys, matchBrands, parseImport, MAX_IMPORT } from "@/lib/import";
 import { isBucket, placeOf, planPlacement, scoreAll, scoreChanges, sortRanked, type Bucket, type Ranked } from "@/lib/ranking";
 
@@ -344,16 +346,20 @@ export async function removePiece(pieceId: string): Promise<Result> {
   if (!user) return SIGN_IN;
 
   const photos = await photoPaths({ userId: user.id, pieceId });
-  await db.$transaction(async (tx) => {
+  const privatePhotos = await privatePaths({ pieceId });
+  const gone = await db.$transaction(async (tx) => {
     await tx.piecePhoto.deleteMany({ where: { userId: user.id, pieceId } });
     await tx.pieceRating.deleteMany({ where: { userId: user.id, pieceId } });
     await tx.wear.deleteMany({ where: { userId: user.id, pieceId } });
     await tx.userPiece.deleteMany({ where: { userId: user.id, pieceId } });
     const others = await tx.userPiece.count({ where: { pieceId } });
     const piece = await tx.piece.findUnique({ where: { id: pieceId }, select: { createdById: true } });
-    if (others === 0 && piece?.createdById === user.id) await tx.piece.delete({ where: { id: pieceId } });
+    const last = others === 0 && piece?.createdById === user.id;
+    if (last) await tx.piece.delete({ where: { id: pieceId } });
+    return last;
   });
   await removeStoredPhotos(photos);
+  if (gone) await removeStoredPhotos(privatePhotos, PRIVATE_BUCKET);
   updateTag(TAGS.brands);
   return { ok: true };
 }
@@ -615,6 +621,10 @@ async function photoPaths(where: { userId: string; pieceId?: string }) {
   return (await db.piecePhoto.findMany({ where, select: { path: true } })).map((p) => p.path);
 }
 
+async function privatePaths(where: { userId?: string; pieceId?: string | { in: string[] } }) {
+  return (await db.privatePhoto.findMany({ where, select: { path: true } })).map((p) => p.path);
+}
+
 /** Add or replace the member's photo of a piece, marking it as owned. Hidden from others until an admin approves it. */
 export async function uploadPiecePhoto(pieceId: string, form: FormData): Promise<Result> {
   const user = await ensureViewer();
@@ -726,6 +736,7 @@ export async function deleteAccount(confirm: string): Promise<Result> {
 
   const userId = user.id;
   const photos = await photoPaths({ userId });
+  const privatePhotos = await privatePaths({ userId });
   await db.$transaction(async (tx) => {
     // Pieces only this member logged, and nobody else has, go too.
     const own = await tx.piece.findMany({ where: { createdById: userId, users: { every: { userId } } }, select: { id: true } });
@@ -738,12 +749,64 @@ export async function deleteAccount(confirm: string): Promise<Result> {
     await tx.user.delete({ where: { id: userId } }); // photo rows go with it
   });
   await removeStoredPhotos(photos);
+  await removeStoredPhotos(privatePhotos, PRIVATE_BUCKET);
   try {
     await (await clerkClient()).users.deleteUser(user.clerkId);
   } catch {
     // Data is gone; a leftover Clerk login just starts a fresh, empty account.
   }
   updateTag(TAGS.brands);
+  return { ok: true };
+}
+
+// ── Private photos (admins only) ───────────────────────────────────────────
+
+const ADMINS_ONLY = { ok: false, error: "Admins only." } as const;
+
+/** Save the picture at a link as the admin's own photo of a piece. Nobody else is ever shown it. */
+export async function savePrivatePhoto(pieceId: string, link: string): Promise<Result> {
+  const { getAdmin } = await import("@/lib/admin");
+  const admin = await getAdmin();
+  if (!admin) return ADMINS_ONLY;
+  if (typeof link !== "string" || link.length > 2000) return { ok: false, error: "That link is too long." };
+  if (!(await db.piece.findUnique({ where: { id: pieceId }, select: { id: true } }))) return { ok: false, error: "That piece isn't in the archive." };
+
+  const got = await fetchImage(link);
+  if (!got.ok) return got;
+  const photo = await preparePhoto(got.data);
+  if (!photo) return { ok: false, error: "That link isn't a JPEG, PNG or WebP image. Try another photo." };
+
+  let path: string;
+  try {
+    path = await storePhoto(photo.data, PRIVATE_BUCKET);
+  } catch (err) {
+    console.error("[photos] private upload", err);
+    return { ok: false, error: "Photos aren't available right now. Try again shortly." };
+  }
+  const old = await privatePaths({ userId: admin.id, pieceId });
+  try {
+    await db.$transaction([
+      db.privatePhoto.deleteMany({ where: { userId: admin.id, pieceId } }),
+      db.privatePhoto.create({ data: { userId: admin.id, pieceId, path, sourceUrl: link.trim(), width: photo.width, height: photo.height } }),
+    ]);
+  } catch (err) {
+    await removeStoredPhotos([path], PRIVATE_BUCKET);
+    console.error("[photos] private save", err);
+    return { ok: false, error: "The photo didn't save. Try again." };
+  }
+  await removeStoredPhotos(old, PRIVATE_BUCKET);
+  refresh();
+  return { ok: true };
+}
+
+export async function removePrivatePhoto(pieceId: string): Promise<Result> {
+  const { getAdmin } = await import("@/lib/admin");
+  const admin = await getAdmin();
+  if (!admin) return ADMINS_ONLY;
+  const paths = await privatePaths({ userId: admin.id, pieceId });
+  await db.privatePhoto.deleteMany({ where: { userId: admin.id, pieceId } });
+  await removeStoredPhotos(paths, PRIVATE_BUCKET);
+  refresh();
   return { ok: true };
 }
 

@@ -4,11 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Star } from "lucide-react";
 import { getBrandPieces, getPiece } from "@/lib/data/queries";
+import { getPrivatePhotos } from "@/lib/data/private-photos";
 import { getViewerPieces } from "@/lib/data/viewer";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PieceImage } from "@/components/brands/piece-image";
 import { PhotoCredit } from "@/components/brands/photo-credit";
+import { PrivatePhotoControl } from "@/components/brands/private-photo-control";
 import { PhotoControl } from "@/components/wardrobe/photo-control";
 import { Section, Stats } from "@/components/app/section";
 import { PieceActions } from "@/components/brands/piece-actions";
@@ -21,7 +23,7 @@ import { StarRating } from "@/components/ui/star-rating";
 import { FIT_LABELS } from "@/lib/data/pieces";
 import { fitSummary } from "@/lib/fit";
 import { longDate } from "@/lib/format";
-import type { FitReport } from "@/lib/data/types";
+import type { CataloguePiece, FitReport } from "@/lib/data/types";
 
 export async function generateMetadata({ params }: PageProps<"/pieces/[id]">): Promise<Metadata> {
   const piece = await getPiece((await params).id);
@@ -90,6 +92,59 @@ async function YourPhoto({ pieceId, brandId, name }: { pieceId: string; brandId:
   );
 }
 
+type Piece = NonNullable<Awaited<ReturnType<typeof getPiece>>>;
+
+/** What everyone sees: an owner's photo, else an openly licensed one, else the plate. */
+function Picture({ piece }: { piece: Piece }) {
+  const stock = piece.photos[0] ? null : piece.stock;
+  return (
+    <>
+      <PieceImage
+        photo={piece.photos[0]?.url ?? stock?.url}
+        name={piece.name}
+        sizes="220px"
+        plate="md"
+        className="aspect-[4/5] w-full rounded-lg ring-1 ring-border"
+        style={stock ? { aspectRatio: `${stock.width} / ${stock.height}` } : undefined}
+      />
+      {stock && <PhotoCredit photo={stock} className="mt-1.5" />}
+    </>
+  );
+}
+
+/** The same picture, unless the viewer has saved a private one. */
+async function ViewerPicture({ piece }: { piece: Piece }) {
+  const photo = (await getPrivatePhotos(piece.brand.id))?.[piece.id];
+  if (!photo) return <Picture piece={piece} />;
+  return <PieceImage photo={photo} name={`${piece.name}, private photo`} sizes="220px" className="aspect-[4/5] w-full rounded-lg ring-1 ring-border" />;
+}
+
+async function YourPrivatePhoto({ pieceId, brandId }: { pieceId: string; brandId: string }) {
+  const photos = await getPrivatePhotos(brandId);
+  return photos && <PrivatePhotoControl pieceId={pieceId} saved={pieceId in photos} />;
+}
+
+function MoreGrid({ pieces }: { pieces: CataloguePiece[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {pieces.map((p) => (
+        <li key={p.id}>
+          <Link href={`/pieces/${p.id}`} className="block rounded-lg border border-border bg-surface p-2.5 transition-colors hover:border-foreground/30">
+            <PieceImage photo={p.photo} name={p.name} sizes="(min-width: 640px) 300px, 50vw" className="aspect-[4/3] w-full rounded-md" />
+            <p className="mt-2 truncate text-sm font-medium">{p.name}</p>
+            <p className="text-xs text-foreground/50">{p.owners} own · {p.wanters} want</p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function ViewerMore({ pieces, brandId }: { pieces: CataloguePiece[]; brandId: string }) {
+  const photos = await getPrivatePhotos(brandId);
+  return <MoreGrid pieces={pieces.map((p) => ({ ...p, photo: photos?.[p.id] ?? p.photo }))} />;
+}
+
 async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["params"] }) {
   const piece = await getPiece((await params).id);
   if (!piece) notFound();
@@ -107,18 +162,15 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
       />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-4 sm:px-6 md:grid-cols-[220px_1fr]">
         <div className="w-full max-w-[220px]">
-          <PieceImage
-            photo={piece.photos[0]?.url ?? piece.stock?.url}
-            name={piece.name}
-            sizes="220px"
-            plate="md"
-            className="aspect-[4/5] w-full rounded-lg ring-1 ring-border"
-            style={!piece.photos[0] && piece.stock ? { aspectRatio: `${piece.stock.width} / ${piece.stock.height}` } : undefined}
-          />
-          {!piece.photos[0] && piece.stock && <PhotoCredit photo={piece.stock} className="mt-1.5" />}
+          <Suspense fallback={<Picture piece={piece} />}>
+            <ViewerPicture piece={piece} />
+          </Suspense>
           <div className="mt-2">
             <Suspense fallback={<div className="h-9 w-full animate-pulse rounded-md bg-foreground/[0.06]" />}>
               <YourPhoto pieceId={piece.id} brandId={piece.brand.id} name={piece.name} />
+            </Suspense>
+            <Suspense>
+              <YourPrivatePhoto pieceId={piece.id} brandId={piece.brand.id} />
             </Suspense>
           </div>
         </div>
@@ -235,17 +287,9 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
 
       {more.length > 0 && (
         <Section title={`More from ${piece.brand.name}`} href={`/brands/${piece.brand.slug}`} more="Brand page">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {more.map((p) => (
-              <li key={p.id}>
-                <Link href={`/pieces/${p.id}`} className="block rounded-lg border border-border bg-surface p-2.5 transition-colors hover:border-foreground/30">
-                  <PieceImage photo={p.photo} name={p.name} sizes="(min-width: 640px) 300px, 50vw" className="aspect-[4/3] w-full rounded-md" />
-                  <p className="mt-2 truncate text-sm font-medium">{p.name}</p>
-                  <p className="text-xs text-foreground/50">{p.owners} own · {p.wanters} want</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<MoreGrid pieces={more} />}>
+            <ViewerMore pieces={more} brandId={piece.brand.id} />
+          </Suspense>
         </Section>
       )}
     </>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Plate } from "@/components/brands/plate";
+import { isPrivatePhoto } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
 
 /** A photo of a piece, or the monogram plate until there is one. */
@@ -22,7 +23,8 @@ export function PieceImage({
   if (!photo) return <Plate name={name} size={plate} className={className} />;
   return (
     <div className={cn("relative overflow-hidden bg-plate", className)} style={style}>
-      <Image src={photo} alt={name} fill sizes={sizes} className="object-cover" />
+      {/* The image optimizer keeps copies anyone could request, so private photos must skip it. */}
+      <Image src={photo} alt={name} fill sizes={sizes} unoptimized={isPrivatePhoto(photo)} className="object-cover" />
     </div>
   );
 }

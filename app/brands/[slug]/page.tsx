@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/app/json-ld";
 import { brandJsonLd, breadcrumbs } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
 import { getBrand, getBrandDrops, getBrandPieces, getBrandReviews, getBrandSlugs, getFitReport, getSimilarBrands, getPublicLists } from "@/lib/data/queries";
+import { getPrivatePhotos } from "@/lib/data/private-photos";
 import { getViewerBrandState, getViewerPieces, getViewerLists } from "@/lib/data/viewer";
 import { WardrobePanel } from "@/components/wardrobe/wardrobe-panel";
 import { Navbar } from "@/components/layout/navbar";
@@ -45,7 +46,8 @@ async function ViewerActions({ brandId, slug, name }: { brandId: string; slug: s
 
 // The piece grid, with the member's Own / Want marks. Visitors get counts and a sign-in prompt.
 async function Pieces({ brandId, slug, name }: { brandId: string; slug: string; name: string }) {
-  const [pieces, mine] = await Promise.all([getBrandPieces(brandId), getViewerPieces(brandId)]);
+  const [all, mine, privatePhotos] = await Promise.all([getBrandPieces(brandId), getViewerPieces(brandId), getPrivatePhotos(brandId)]);
+  const pieces = all.map((p) => ({ ...p, photo: privatePhotos?.[p.id] ?? p.photo }));
   const marks = mine && Object.fromEntries(mine.filter((p) => p.status !== "SOLD").map((p) => [p.id, p.status as "OWNED" | "WISHLIST"]));
   return <PieceCatalogue pieces={pieces} mine={marks} brand={{ slug, name }} />;
 }
