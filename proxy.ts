@@ -16,6 +16,7 @@ const isPublicRoute = createRouteMatcher([
   "/robots.txt",
   "/manifest.webmanifest",
   "/app-icon(.*)",
+  "/photo-credits",
   "/privacy",
   "/terms",
   "/api/brands(.*)",

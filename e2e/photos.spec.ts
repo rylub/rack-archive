@@ -26,8 +26,11 @@ test("a photo stays private until approved, then shows for everyone", async ({ p
   await expect(file).toBeAttached();
 
   // Something that isn't a photo is turned away.
-  await file.setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a photo") });
-  await expect(page.getByRole("alert").filter({ hasText: "can't open that photo" })).toBeVisible();
+  // (Retried because the picker can show up just before the page is ready to react to it.)
+  await expect(async () => {
+    await file.setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a photo") });
+    await expect(page.getByRole("alert").filter({ hasText: "can't open that photo" })).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
 
   const original = await phonePhoto();
   expect((await sharp(original).metadata()).exif).toBeDefined();
