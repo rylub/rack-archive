@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getAllBrands } from "@/lib/data/queries";
+import { getPrivatePhotos } from "@/lib/data/private-photos";
 import { getViewerArchive, getViewerLists, getViewerPieces, getViewerStats } from "@/lib/data/viewer";
 import { RankedLists } from "@/components/brands/ranked-lists";
 import { StreakBar } from "@/components/wardrobe/streak-bar";
@@ -51,7 +52,14 @@ function FolderCard({ folder }: { folder: Folder }) {
 
 // Member-specific, so it renders per request behind Suspense.
 async function Collection({ searchParams }: { searchParams: PageProps<"/collection">["searchParams"] }) {
-  const [sp, archive, pieces, viewerStats] = await Promise.all([searchParams, getAllBrands().then(getViewerArchive), getViewerPieces(), getViewerStats()]);
+  const [sp, archive, myPieces, viewerStats, privatePhotos] = await Promise.all([
+    searchParams,
+    getAllBrands().then(getViewerArchive),
+    getViewerPieces(),
+    getViewerStats(),
+    getPrivatePhotos(),
+  ]);
+  const pieces = myPieces && myPieces.map((p) => ({ ...p, privatePhoto: privatePhotos?.[p.id] }));
   if (!archive) redirect("/sign-in");
   const { following: liked, ratings, user } = archive;
   const wardrobe = pieces ?? [];

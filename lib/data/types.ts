@@ -93,6 +93,8 @@ export type PieceView = {
   lastWorn?: string | null;
   woreToday?: boolean;
   photo?: OwnPhoto | null;
+  /** An admin's private photo of the piece, shown when they have none of their own. */
+  privatePhoto?: string | null;
 };
 
 /** Aggregated from members' piece verdicts for one brand. */

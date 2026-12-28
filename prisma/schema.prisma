@@ -22,18 +22,19 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  brandRatings BrandRating[]
-  pieceRatings PieceRating[]
-  collection   UserBrand[]
-  wishlist     UserPiece[]
-  wears        Wear[]
-  aiRequests   AiRequest[]
-  factReports  FactReport[]
-  photos       PiecePhoto[]
-  reports      ReviewReport[]
-  following    Follow[]       @relation("following")
-  followers    Follow[]       @relation("followers")
-  lists        List[]
+  brandRatings  BrandRating[]
+  pieceRatings  PieceRating[]
+  collection    UserBrand[]
+  wishlist      UserPiece[]
+  wears         Wear[]
+  aiRequests    AiRequest[]
+  factReports   FactReport[]
+  photos        PiecePhoto[]
+  privatePhotos PrivatePhoto[]
+  reports       ReviewReport[]
+  following     Follow[]       @relation("following")
+  followers     Follow[]       @relation("followers")
+  lists         List[]
 }
 
 /// One member following another (Letterboxd-style, one-way).
@@ -129,11 +130,12 @@ model Piece {
   position    Int?
   createdAt   DateTime @default(now())
 
-  brand   Brand         @relation(fields: [brandId], references: [id])
-  ratings PieceRating[]
-  users   UserPiece[]
-  wears   Wear[]
-  photos  PiecePhoto[]
+  brand         Brand          @relation(fields: [brandId], references: [id])
+  ratings       PieceRating[]
+  users         UserPiece[]
+  wears         Wear[]
+  photos        PiecePhoto[]
+  privatePhotos PrivatePhoto[]
 
   @@index([brandId])
 }
@@ -162,6 +164,26 @@ model PiecePhoto {
   @@unique([userId, pieceId])
   @@index([pieceId, status])
   @@index([status, createdAt])
+}
+
+/// A picture from the web that an admin uses as a piece's photo. Only they are ever shown it: these aren't ours to publish.
+model PrivatePhoto {
+  id        String   @id @default(cuid())
+  pieceId   String
+  userId    String
+  /// File name in the private storage bucket (see lib/photos.ts).
+  path      String
+  /// Where it was copied from.
+  sourceUrl String
+  width     Int
+  height    Int
+  createdAt DateTime @default(now())
+
+  piece Piece @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pieceId])
+  @@index([pieceId])
 }
 
 model PieceRating {

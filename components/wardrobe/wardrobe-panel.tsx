@@ -86,8 +86,8 @@ export function WardrobePanel({
               ) : (
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                   <div className="flex min-w-0 gap-3">
-                    {p.photo && (
-                      <PieceImage photo={p.photo.url} name={p.name} sizes="64px" className="h-20 w-16 shrink-0 rounded-md ring-1 ring-border" />
+                    {(p.photo || p.privatePhoto) && (
+                      <PieceImage photo={p.photo?.url ?? p.privatePhoto} name={p.name} sizes="64px" className="h-20 w-16 shrink-0 rounded-md ring-1 ring-border" />
                     )}
                     <div className="min-w-0">
                       <Link href={`/pieces/${p.id}`} className="text-sm font-medium hover:underline">

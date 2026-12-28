@@ -5,8 +5,9 @@ config({ path: ".env.local", quiet: true });
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 
-// A test member the server treats as an admin. Set once here, then inherited by the workers and the server.
+// Test members the server treats as admins, one per test that needs one. Set once here, then inherited by the workers and the server.
 process.env.E2E_ADMIN ??= `e2e_admin_${Date.now().toString(36)}`;
+process.env.E2E_ADMIN_PHOTOS ??= `e2e_admin_p_${Date.now().toString(36)}`;
 
 // Runs against a production build: `npm run build` first, then `npm run test:e2e`.
 export default defineConfig({
@@ -19,5 +20,5 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: `npx next start -p ${port}`, port, reuseExistingServer: true, env: { ADMIN_USERNAMES: process.env.E2E_ADMIN } },
+  webServer: { command: `npx next start -p ${port}`, port, reuseExistingServer: true, env: { ADMIN_USERNAMES: `${process.env.E2E_ADMIN},${process.env.E2E_ADMIN_PHOTOS}` } },
 });

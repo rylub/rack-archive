@@ -41,9 +41,11 @@ export async function createMember(username = `${PREFIX}${randomBytes(5).toStrin
   return { clerkId: id, username, ticket: token };
 }
 
+const bucket = (name: string) =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } }).storage.from(name);
 /** The stored photo files. */
-export const photoFiles = () =>
-  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } }).storage.from("piece-photos");
+export const photoFiles = () => bucket("piece-photos");
+export const privatePhotoFiles = () => bucket("private-photos");
 
 /** Removes a test member's rows and Clerk login. Mirrors deleteAccount in app/actions.ts. */
 export async function deleteMember({ clerkId, username }: Pick<Member, "clerkId" | "username">) {
@@ -53,6 +55,8 @@ export async function deleteMember({ clerkId, username }: Pick<Member, "clerkId"
     const userId = user.id;
     const photos = await db.piecePhoto.findMany({ where: { userId }, select: { path: true } });
     if (photos.length) await photoFiles().remove(photos.map((p) => p.path));
+    const privatePhotos = await db.privatePhoto.findMany({ where: { userId }, select: { path: true } });
+    if (privatePhotos.length) await privatePhotoFiles().remove(privatePhotos.map((p) => p.path));
     await db.$transaction([
       db.wear.deleteMany({ where: { userId } }),
       db.pieceRating.deleteMany({ where: { userId } }),
