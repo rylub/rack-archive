@@ -3,7 +3,8 @@
 // These are Rack Archive ESTIMATES from public information (brand reports,
 // certifications such as B Corp or Fair Wear, repair programmes, where production
 // happens). They are not audits or certifications, and the app labels them as
-// estimates everywhere they appear. Correct them here, then run `npm run db:seed`.
+// estimates everywhere they appear. Correct them here: pages read this file, so a
+// deploy is enough. (`npm run db:seed` also copies them to the database.)
 //
 // Facts with a link to check live in `fact-sources.ts` and are shown instead of these.
 //
@@ -14,6 +15,12 @@
 //      durable small-batch making), but no strong third-party standard
 //   4  strong third-party standards (Fair Wear, bluesign) or lifetime repair
 //   5  leading: certified (e.g. B Corp, Fair Trade) with repair and resale built in
+//
+// Rules on top of that, checked in tests/facts.test.ts:
+//   - Fast fashion never gets more than FAST_FASHION_CAP, however much it publishes: volume is the problem.
+//   - No more than 2 with no published supplier list (a zero for traceability in `fact-sources.ts`).
+//   - 1 with a score of 0% in the same index.
+export const FAST_FASHION_CAP = 2;
 
 export type Facts = { madeIn: string; eco: 1 | 2 | 3 | 4 | 5; note: string };
 
@@ -51,19 +58,19 @@ export const FACTS: Record<string, Facts> = {
   bottega: { madeIn: "Italy", eco: 3, note: "Kering group reporting; artisanal Italian leatherwork." },
   loewe: { madeIn: "Spain, Italy", eco: 3, note: "LVMH group reporting; leather from audited tanneries." },
   gucci: { madeIn: "Italy", eco: 3, note: "Kering group reporting and published targets." },
-  lv: { madeIn: "France, Italy, Spain, USA", eco: 3, note: "LVMH group reporting; leather goods built to last." },
-  dior: { madeIn: "France, Italy", eco: 3, note: "LVMH group reporting." },
-  moncler: { madeIn: "Romania, Moldova, Italy", eco: 3, note: "Traceable certified down; publishes targets." },
+  lv: { madeIn: "France, Italy, Spain, USA", eco: 2, note: "LVMH group reporting; leather goods built to last." },
+  dior: { madeIn: "France, Italy", eco: 2, note: "LVMH group reporting." },
+  moncler: { madeIn: "Romania, Moldova, Italy", eco: 2, note: "Traceable certified down; publishes targets." },
   valentino: { madeIn: "Italy", eco: 2, note: "Some reporting; limited supply-chain detail." },
   "saint-laurent": { madeIn: "Italy, France", eco: 3, note: "Kering group reporting." },
-  celine: { madeIn: "Italy, France", eco: 3, note: "LVMH group reporting." },
+  celine: { madeIn: "Italy, France", eco: 2, note: "LVMH group reporting." },
   givenchy: { madeIn: "Italy, France", eco: 3, note: "LVMH group reporting." },
   fendi: { madeIn: "Italy", eco: 3, note: "LVMH group reporting." },
   hermes: { madeIn: "France", eco: 3, note: "Mostly made in its own French workshops; repairs for life." },
-  burberry: { madeIn: "UK, Italy", eco: 3, note: "Publishes targets; trench coats still made in Yorkshire." },
+  burberry: { madeIn: "UK, Italy", eco: 2, note: "Publishes targets; trench coats still made in Yorkshire." },
   versace: { madeIn: "Italy", eco: 2, note: "Some group-level reporting." },
   "tom-ford": { madeIn: "Italy", eco: 2, note: "Little public sustainability reporting." },
-  brunello: { madeIn: "Italy", eco: 3, note: "Made in Umbria; publishes reports; long-lasting cashmere." },
+  brunello: { madeIn: "Italy", eco: 2, note: "Made in Umbria; publishes reports; long-lasting cashmere." },
   zegna: { madeIn: "Italy", eco: 3, note: "Owns its wool mills; traceable fibres." },
   "loro-piana": { madeIn: "Italy", eco: 3, note: "Owns its mills; traceable cashmere and vicuña." },
 
@@ -99,9 +106,9 @@ export const FACTS: Record<string, Facts> = {
   "on-running": { madeIn: "Vietnam, Indonesia", eco: 3, note: "Publishes targets; recycling subscription trial." },
   saucony: { madeIn: "Asia", eco: 2, note: "Group-level reporting." },
   hoka: { madeIn: "Vietnam, China", eco: 2, note: "Group-level reporting." },
-  reebok: { madeIn: "Asia", eco: 2, note: "Limited public reporting since the sale by Adidas." },
-  vans: { madeIn: "Asia", eco: 2, note: "VF group reporting." },
-  converse: { madeIn: "Asia", eco: 2, note: "Nike group reporting." },
+  reebok: { madeIn: "Asia", eco: 1, note: "Limited public reporting since the sale by Adidas." },
+  vans: { madeIn: "Asia", eco: 3, note: "VF group reporting." },
+  converse: { madeIn: "Asia", eco: 3, note: "Nike group reporting." },
   jordan: { madeIn: "Vietnam, China, Indonesia", eco: 3, note: "Nike group reporting and factory list." },
   "sporty-rich": { madeIn: "Not publicly disclosed", eco: 2, note: "Limited public reporting." },
   "reigning-champ": { madeIn: "Canada", eco: 3, note: "Much made in its own Vancouver factory." },
@@ -137,7 +144,7 @@ export const FACTS: Record<string, Facts> = {
   "naked-famous": { madeIn: "Canada", eco: 3, note: "Sewn in Canada from Japanese fabric." },
   orslow: { madeIn: "Japan", eco: 3, note: "Small-batch denim sewn in Japan." },
   "polo-ralph": { madeIn: "Asia, other", eco: 3, note: "Publishes targets and reports." },
-  wrangler: { madeIn: "Asia, Mexico", eco: 3, note: "Regenerative cotton programmes; group reporting." },
+  wrangler: { madeIn: "Asia, Mexico", eco: 2, note: "Regenerative cotton programmes; group reporting." },
   lee: { madeIn: "Asia", eco: 2, note: "Group-level reporting." },
   "iron-heart": { madeIn: "Japan", eco: 3, note: "Heavyweight denim made in Japan to last decades." },
   "oni-denim": { madeIn: "Japan", eco: 3, note: "Small-batch denim made in Japan." },

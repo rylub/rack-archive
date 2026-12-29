@@ -33,7 +33,7 @@ Already know your order? Paste a list at `/rank/import`. The logic is in `lib/ra
 - **Trust**: report a review, suggest a fact correction (with a source), admin queue, data export, account deletion
 - **Ask the Archive**: Gemini-backed chat, rate limited per member
 
-Sustainability scores, and "made in" where no source is shown, are **estimates** from public information, labelled as such everywhere. They live in `lib/data/facts.ts`; edit there and re-seed. Facts with a source (the fast-fashion brands, and those scored by Fashion Revolution's index) live in `lib/data/fact-sources.ts` and replace the estimate on the page; no re-seed needed.
+Sustainability scores, and "made in" where no source is shown, are **estimates** from public information, labelled as such everywhere. They live in `lib/data/facts.ts`, with the rules for scoring; a deploy updates them. Facts with a source (the fast-fashion brands, and those scored by Fashion Revolution's index) live in `lib/data/fact-sources.ts` and replace the estimate on the page; no re-seed needed.
 
 ## Stack
 

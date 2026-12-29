@@ -21,7 +21,7 @@ function one(v: string | string[] | undefined) {
 const SORTS = {
   popular: { label: "Popular", fn: (a: BrandView, b: BrandView) => b.followers - a.followers || (b.rating ?? 0) - (a.rating ?? 0) },
   rating: { label: "Top ranked", fn: (a: BrandView, b: BrandView) => (b.rating ?? -1) - (a.rating ?? -1) || b.ratingCount - a.ratingCount },
-  eco: { label: "Most sustainable", fn: (a: BrandView, b: BrandView) => (b.ecoScore ?? 0) - (a.ecoScore ?? 0) || (b.rating ?? 0) - (a.rating ?? 0) },
+  eco: { label: "Sustainability (est.)", fn: (a: BrandView, b: BrandView) => (b.ecoScore ?? 0) - (a.ecoScore ?? 0) || (b.rating ?? 0) - (a.rating ?? 0) },
   az: { label: "A–Z", fn: (a: BrandView, b: BrandView) => a.name.localeCompare(b.name) },
 } as const;
 type SortKey = keyof typeof SORTS;

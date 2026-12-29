@@ -7,6 +7,7 @@ import { ShareButton } from "@/components/ui/share-button";
 import { Chip, Section } from "@/components/app/section";
 import type { BrandView, DropView, FitReport, ListSummary, ReviewView } from "@/lib/data/types";
 import { fitSummary } from "@/lib/fit";
+import { FAST_FASHION_CAP } from "@/lib/data/facts";
 import { FACT_SOURCES, sourceDate, type Source } from "@/lib/data/fact-sources";
 import { longDate } from "@/lib/format";
 import { Reviews } from "@/components/brands/reviews";
@@ -126,7 +127,11 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
           )}
           {wide && (
             <>
-              <p className="mt-1 text-xs text-foreground/55">The score is our own judgement. {sustainability.length === 1 ? "This fact has" : "These facts have"} a source:</p>
+              <p className="mt-1 text-xs text-foreground/55">
+                The score is our own judgement.{" "}
+                {brand.fastFashion && `Fast fashion gets ${FAST_FASHION_CAP} at most, because of how much it makes. `}
+                {sustainability.length === 1 ? "This fact has" : "These facts have"} a source:
+              </p>
               <ul className="mt-3 grid gap-3 border-t border-border pt-3 lg:grid-cols-3 lg:gap-6">
                 {sustainability.map((f) => (
                   <li key={f.claim}>
