@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { ExternalLink, Info } from "lucide-react";
 import { Score } from "@/components/brands/score";
 import { Plate, PosterShelf } from "@/components/brands/plate";
 import { AskArchive } from "@/components/layout/ask-archive";
@@ -7,6 +7,7 @@ import { ShareButton } from "@/components/ui/share-button";
 import { Chip, Section } from "@/components/app/section";
 import type { BrandView, DropView, FitReport, ListSummary, ReviewView } from "@/lib/data/types";
 import { fitSummary } from "@/lib/fit";
+import { FACT_SOURCES, sourceDate, type Source } from "@/lib/data/fact-sources";
 import { longDate } from "@/lib/format";
 import { Reviews } from "@/components/brands/reviews";
 import { FactCorrection } from "@/components/brands/fact-correction";
@@ -42,9 +43,29 @@ function Meter({ value }: { value: number }) {
   );
 }
 
-function Fact({ label, estimate, children }: { label: string; estimate?: boolean; children: React.ReactNode }) {
+function SourceLine({ source }: { source: Source }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <p className="mt-1 text-[11px] leading-relaxed text-foreground/55">
+      Source:{" "}
+      <a
+        href={source.url}
+        title={source.title}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="underline decoration-foreground/30 underline-offset-2 hover:text-foreground hover:decoration-foreground"
+      >
+        {source.publisher}, {sourceDate(source.date)}
+        <ExternalLink className="ml-0.5 inline h-3 w-3 align-[-1px] opacity-50" aria-hidden />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>{" "}
+      · checked {sourceDate(source.checked)}
+    </p>
+  );
+}
+
+function Fact({ label, estimate, className, children }: { label: string; estimate?: boolean; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("rounded-lg border border-border bg-surface p-4", className)}>
       <dt className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">
         {label}
         {estimate && (
@@ -60,22 +81,33 @@ function Fact({ label, estimate, children }: { label: string; estimate?: boolean
 
 export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport }) {
   const fitLine = fitSummary(fit);
+  const { madeIn, fastFashion, sustainability = [] } = FACT_SOURCES[brand.id] ?? {};
+  const sourced = !!madeIn || !!fastFashion || sustainability.length > 0;
+  // With sourced facts to show, the score gets a full-width card at the end of the grid.
+  const wide = sustainability.length > 0;
   return (
     <>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className={cn("grid gap-3 sm:grid-cols-2", wide ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
         <Fact label="Fast fashion">
           <p className="text-lg font-semibold">{brand.fastFashion ? "Yes" : "No"}</p>
           <p className="mt-1 text-xs leading-relaxed text-foreground/55">
             {brand.fastFashion
-              ? "Rapid trend turnover, very high volume, low prices."
+              ? (fastFashion?.claim ?? "Rapid trend turnover, very high volume, low prices.")
               : "Not a fast-fashion business model."}
           </p>
+          {brand.fastFashion && fastFashion && <SourceLine source={fastFashion.source} />}
         </Fact>
-        <Fact label="Made in" estimate>
-          <p className="text-lg font-semibold leading-snug">{brand.madeIn ?? "Not known"}</p>
+        <Fact label="Made in" estimate={!madeIn}>
+          <p className="text-lg font-semibold leading-snug">{madeIn?.value ?? brand.madeIn ?? "Not known"}</p>
+          {madeIn && (
+            <>
+              <p className="mt-1 text-xs leading-relaxed text-foreground/55">{madeIn.claim}</p>
+              <SourceLine source={madeIn.source} />
+            </>
+          )}
           {brand.origin && <p className="mt-1 text-xs text-foreground/55">Brand from {brand.origin}</p>}
         </Fact>
-        <Fact label="Sustainability" estimate>
+        <Fact label="Sustainability" estimate className={wide ? "order-last sm:col-span-2 lg:col-span-3" : undefined}>
           {brand.ecoScore !== null ? (
             <>
               <p className="flex items-center gap-3">
@@ -84,10 +116,24 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
                 </span>
                 <Meter value={brand.ecoScore} />
               </p>
-              {brand.ecoNote && <p className="mt-1 text-xs leading-relaxed text-foreground/55">{brand.ecoNote}</p>}
+              {/* Our unsourced note gives way to the sourced facts below. */}
+              {brand.ecoNote && !wide && <p className="mt-1 text-xs leading-relaxed text-foreground/55">{brand.ecoNote}</p>}
             </>
           ) : (
             <p className="text-lg font-semibold text-foreground/50">Not rated yet</p>
+          )}
+          {wide && (
+            <>
+              <p className="mt-1 text-xs text-foreground/55">The score is our own judgement. These facts have a source:</p>
+              <ul className="mt-3 grid gap-3 border-t border-border pt-3 lg:grid-cols-3 lg:gap-6">
+                {sustainability.map((f) => (
+                  <li key={f.claim}>
+                    <p className="text-xs leading-relaxed text-foreground/75">{f.claim}</p>
+                    <SourceLine source={f.source} />
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </Fact>
         <Fact label="Overall, by members">
@@ -107,8 +153,17 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
       <div className="mt-3 flex items-start gap-1.5 text-xs text-foreground/45">
         <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
         <div>
-        &ldquo;Made in&rdquo; and sustainability are Rack Archive estimates from public information (brand reports,
-        certifications, where production happens). They are not audits or certifications.{" "}
+        {sourced ? (
+          <>
+            Facts with a source link are our summary of what that source said on its date. Anything marked
+            &ldquo;Estimate&rdquo; is Rack Archive&apos;s own view from public information, not an audit or certification.
+          </>
+        ) : (
+          <>
+            &ldquo;Made in&rdquo; and sustainability are Rack Archive estimates from public information (brand reports,
+            certifications, where production happens). They are not audits or certifications.
+          </>
+        )}{" "}
         <FactCorrection slug={brand.slug} name={brand.name} />
         </div>
       </div>

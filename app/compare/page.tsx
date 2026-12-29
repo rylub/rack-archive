@@ -9,6 +9,7 @@ import { Footer } from "@/components/layout/footer";
 import { Chip, PageHeader, Section } from "@/components/app/section";
 import { Plate } from "@/components/brands/plate";
 import { fitSummary } from "@/lib/fit";
+import { FACT_SOURCES } from "@/lib/data/fact-sources";
 
 export const metadata: Metadata = {
   title: "Compare brands — Rack Archive",
@@ -17,6 +18,27 @@ export const metadata: Metadata = {
 
 const MAX = 3;
 const ECO = ["", "Poor", "Weak", "Fair", "Good", "Leading"];
+
+/** A sourced "made in" links to its source; anything else is marked as an estimate. */
+function MadeIn({ brand }: { brand: BrandView }) {
+  const sourced = FACT_SOURCES[brand.id]?.madeIn;
+  if (!sourced) return brand.madeIn ? `${brand.madeIn} (est.)` : "–";
+  return (
+    <>
+      {sourced.value}
+      <a
+        href={sourced.source.url}
+        title={sourced.source.title}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="relative mt-0.5 block text-xs text-foreground/55 underline decoration-foreground/30 underline-offset-2 hover:text-foreground"
+      >
+        Source: {sourced.source.publisher}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </>
+  );
+}
 
 function href(slugs: string[]) {
   return slugs.length ? `/compare?b=${slugs.map(encodeURIComponent).join(",")}` : "/compare";
@@ -43,7 +65,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
     ["Kind", (b) => b.category ?? "–"],
     ["Price", (b) => b.priceRange ?? "–"],
     ["From", (b) => b.origin ?? "–"],
-    ["Made in (est.)", (b) => b.madeIn ?? "–"],
+    ["Made in", (b) => <MadeIn brand={b} />],
     ["Fast fashion", (b) => (b.fastFashion ? "Yes" : "No")],
     ["Sustainability (est.)", (b) => (b.ecoScore ? `${b.ecoScore}/5 · ${ECO[b.ecoScore]}` : "–")],
     ["Member score (of 10)", (b) => (b.rating !== null ? `${b.rating.toFixed(1)} (${b.ratingCount.toLocaleString()})` : "Not ranked yet")],
@@ -93,7 +115,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-foreground/45">&ldquo;est.&rdquo; values are Rack Archive estimates from public information, not certifications.</p>
+          <p className="mt-2 text-xs text-foreground/45">&ldquo;est.&rdquo; values are Rack Archive estimates from public information, not certifications. Values with a source link come from that source; some cover the brand&apos;s whole group.</p>
         </section>
       )}
 

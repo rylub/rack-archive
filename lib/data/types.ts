@@ -18,7 +18,7 @@ export type BrandView = {
   /** Members who like it (plus the seed baseline). */
   followers: number;
   fastFashion: boolean;
-  /** Estimated: where the clothes are mostly made. */
+  /** Estimated: where the clothes are mostly made. `fact-sources.ts` overrides it where we have a source. */
   madeIn: string | null;
   /** Estimated sustainability, 1–5. Always shown as an estimate. */
   ecoScore: number | null;
