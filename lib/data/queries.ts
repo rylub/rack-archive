@@ -12,7 +12,7 @@ import type { BrandView, CataloguePiece, DropView, FitLabel, FitReport, ListSumm
 export const TAGS = { brands: "brands" } as const;
 
 /** Photos everyone may see: approved, and not from a private member. */
-const PUBLIC_PHOTO = { status: "APPROVED", user: { isPrivate: false } } as const;
+export const PUBLIC_PHOTO = { status: "APPROVED", user: { isPrivate: false } } as const;
 
 const PRICE: Record<string, PriceLabel> = { BUDGET: "Budget", MID: "Mid", PREMIUM: "Premium", LUXURY: "Luxury" };
 

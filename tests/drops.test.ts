@@ -8,6 +8,8 @@ const isDate = (d: string) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOS
 describe("drops", () => {
   it("have unique ids and brands we know", () => {
     expect(new Set(DROPS.map((d) => d.id)).size).toBe(DROPS.length);
+    // Private photos are saved under these ids, so they can't be reused or renamed freely.
+    expect(DROPS.filter((d) => !/^[a-z0-9-]+$/.test(d.id))).toEqual([]);
     expect(DROPS.filter((d) => !FACTS[d.brandId])).toEqual([]);
   });
 

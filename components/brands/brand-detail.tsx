@@ -10,6 +10,7 @@ import { fitSummary } from "@/lib/fit";
 import { FACT_SOURCES, sourceDate, type Source } from "@/lib/data/fact-sources";
 import { longDate } from "@/lib/format";
 import { Reviews } from "@/components/brands/reviews";
+import { DropPicture } from "@/components/brands/drop-picture";
 import { DropSource } from "@/components/brands/drop-source";
 import { FactCorrection } from "@/components/brands/fact-correction";
 import { ShopLinks } from "@/components/brands/shop-links";
@@ -244,14 +245,17 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
         <Section title="Drops" href="/drops" more="Calendar">
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {drops.map((d) => (
-              <li key={d.id} className="flex flex-col gap-x-4 gap-y-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                <span className="min-w-0">
-                  <span className="block font-medium">{d.name}</span>
-                  <DropSource drop={d} />
-                </span>
-                <span className="shrink-0 text-xs text-foreground/55">
-                  {d.type} · {longDate(d.date)}
-                  {d.region && ` (${d.region})`}
+              <li key={d.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                <DropPicture drop={d} className="aspect-square w-14 shrink-0 rounded-md [&>span]:!text-sm" />
+                <span className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-1 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="min-w-0">
+                    <span className="block font-medium">{d.name}</span>
+                    <DropSource drop={d} />
+                  </span>
+                  <span className="shrink-0 text-xs text-foreground/55">
+                    {d.type} · {longDate(d.date)}
+                    {d.region && ` (${d.region})`}
+                  </span>
                 </span>
               </li>
             ))}

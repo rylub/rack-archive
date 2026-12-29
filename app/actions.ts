@@ -7,8 +7,10 @@ import { TAGS } from "@/lib/data/queries";
 import { PIECE_TYPES } from "@/lib/data/pieces";
 import { clerkClient } from "@clerk/nextjs/server";
 import { preparePhoto, removeStoredPhotos, storePhoto } from "@/lib/photos";
-import { PRIVATE_BUCKET } from "@/lib/photo-url";
+import { PRIVATE_BUCKET, privatePhotoUrl, sourceLink } from "@/lib/photo-url";
 import { fetchImage } from "@/lib/fetch-image";
+import { DROPS } from "@/lib/data/drops";
+import { dropOf } from "@/lib/photo-queue";
 import { appendKeys, matchBrands, parseImport, MAX_IMPORT } from "@/lib/import";
 import { isBucket, placeOf, planPlacement, scoreAll, scoreChanges, sortRanked, type Bucket, type Ranked } from "@/lib/ranking";
 
@@ -621,7 +623,7 @@ async function photoPaths(where: { userId: string; pieceId?: string }) {
   return (await db.piecePhoto.findMany({ where, select: { path: true } })).map((p) => p.path);
 }
 
-async function privatePaths(where: { userId?: string; pieceId?: string | { in: string[] } }) {
+async function privatePaths(where: { userId?: string; pieceId?: string | { in: string[] }; dropId?: string }) {
   return (await db.privatePhoto.findMany({ where, select: { path: true } })).map((p) => p.path);
 }
 
@@ -763,18 +765,22 @@ export async function deleteAccount(confirm: string): Promise<Result> {
 
 const ADMINS_ONLY = { ok: false, error: "Admins only." } as const;
 
-/** Save the picture at a link as the admin's own photo of a piece. Nobody else is ever shown it. */
-export async function savePrivatePhoto(pieceId: string, link: string): Promise<Result> {
-  const { getAdmin } = await import("@/lib/admin");
-  const admin = await getAdmin();
-  if (!admin) return ADMINS_ONLY;
-  if (typeof link !== "string" || link.length > 2000) return { ok: false, error: "That link is too long." };
-  if (!(await db.piece.findUnique({ where: { id: pieceId }, select: { id: true } }))) return { ok: false, error: "That piece isn't in the archive." };
+/** A photo that was just saved: its address (which only the admin can open) and size. */
+export type SavedPhoto = { url: string; width: number; height: number };
 
-  const got = await fetchImage(link);
-  if (!got.ok) return got;
-  const photo = await preparePhoto(got.data);
-  if (!photo) return { ok: false, error: "That link isn't a JPEG, PNG or WebP image. Try another photo." };
+/** What a key is for: a piece, or a drop if it came from dropKey(). */
+const photoSubject = (key: string) => {
+  const dropId = dropOf(key);
+  return dropId === null ? { pieceId: key } : { dropId };
+};
+
+/** Store a picture as an admin's own photo of a piece or drop, in place of any they had. The caller checks who's asking. */
+async function keepPrivatePhoto(userId: string, key: string, picture: Buffer, sourceUrl: string): Promise<Result<SavedPhoto>> {
+  const subject = photoSubject(key);
+  const known = "dropId" in subject ? DROPS.some((d) => d.id === subject.dropId) : await db.piece.findUnique({ where: { id: subject.pieceId }, select: { id: true } });
+  if (!known) return { ok: false, error: "That isn't in the archive." };
+  const photo = await preparePhoto(picture);
+  if (!photo) return { ok: false, error: "That isn't a JPEG, PNG or WebP picture. Try another one." };
 
   let path: string;
   try {
@@ -783,30 +789,61 @@ export async function savePrivatePhoto(pieceId: string, link: string): Promise<R
     console.error("[photos] private upload", err);
     return { ok: false, error: "Photos aren't available right now. Try again shortly." };
   }
-  const old = await privatePaths({ userId: admin.id, pieceId });
+  const old = await privatePaths({ userId, ...subject });
+  let id: string;
   try {
-    await db.$transaction([
-      db.privatePhoto.deleteMany({ where: { userId: admin.id, pieceId } }),
-      db.privatePhoto.create({ data: { userId: admin.id, pieceId, path, sourceUrl: link.trim(), width: photo.width, height: photo.height } }),
+    const [, row] = await db.$transaction([
+      db.privatePhoto.deleteMany({ where: { userId, ...subject } }),
+      db.privatePhoto.create({ data: { userId, ...subject, path, sourceUrl, width: photo.width, height: photo.height } }),
     ]);
+    id = row.id;
   } catch (err) {
     await removeStoredPhotos([path], PRIVATE_BUCKET);
     console.error("[photos] private save", err);
     return { ok: false, error: "The photo didn't save. Try again." };
   }
   await removeStoredPhotos(old, PRIVATE_BUCKET);
-  refresh();
-  return { ok: true };
+  return { ok: true, data: { url: privatePhotoUrl(id), width: photo.width, height: photo.height } };
 }
 
-export async function removePrivatePhoto(pieceId: string): Promise<Result> {
+// Nobody but the admin is ever shown these. `key` is a piece's id, or dropKey() of a drop's. `redraw` updates the page that asked; /admin/photos turns it off,
+// because it moves on by itself and has a long list to reload.
+
+/** Save the picture a link leads to (an image, or a product page's main picture) as the admin's own photo of a piece or drop. */
+export async function savePrivatePhoto(key: string, link: string, redraw = true): Promise<Result<SavedPhoto>> {
   const { getAdmin } = await import("@/lib/admin");
   const admin = await getAdmin();
   if (!admin) return ADMINS_ONLY;
-  const paths = await privatePaths({ userId: admin.id, pieceId });
-  await db.privatePhoto.deleteMany({ where: { userId: admin.id, pieceId } });
+  if (typeof link !== "string" || link.length > 2000) return { ok: false, error: "That link is too long." };
+  const got = await fetchImage(link);
+  if (!got.ok) return got;
+  const res = await keepPrivatePhoto(admin.id, key, got.data, link.trim());
+  if (res.ok && redraw) refresh();
+  return res;
+}
+
+/** The same for a picture copied from a page: `photo` is the file, `source` the link it came with, if any. */
+export async function uploadPrivatePhoto(key: string, form: FormData, redraw = true): Promise<Result<SavedPhoto>> {
+  const { getAdmin } = await import("@/lib/admin");
+  const admin = await getAdmin();
+  if (!admin) return ADMINS_ONLY;
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Paste a picture first." };
+  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "That picture is too large. Try a smaller one." };
+  const res = await keepPrivatePhoto(admin.id, key, Buffer.from(await file.arrayBuffer()), sourceLink(form.get("source")));
+  if (res.ok && redraw) refresh();
+  return res;
+}
+
+export async function removePrivatePhoto(key: string, redraw = true): Promise<Result> {
+  const { getAdmin } = await import("@/lib/admin");
+  const admin = await getAdmin();
+  if (!admin) return ADMINS_ONLY;
+  const mine = { userId: admin.id, ...photoSubject(key) };
+  const paths = await privatePaths(mine);
+  await db.privatePhoto.deleteMany({ where: mine });
   await removeStoredPhotos(paths, PRIVATE_BUCKET);
-  refresh();
+  if (redraw) refresh();
   return { ok: true };
 }
 
