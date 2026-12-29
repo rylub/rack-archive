@@ -235,6 +235,7 @@ export function HomeView({
                       </span>
                       <span className="block truncate text-xs text-foreground/50">
                         {d.brandName}
+                        {d.region && ` · ${d.region}`}
                       </span>
                     </span>
                     <span className="hidden text-[10px] font-medium uppercase tracking-wide text-foreground/45 sm:inline">

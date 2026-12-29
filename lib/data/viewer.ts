@@ -2,10 +2,11 @@ import "server-only";
 import { connection } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
+import { getUpcomingDrops } from "@/lib/data/queries";
 import { photoUrl } from "@/lib/photo-url";
 import { isBucket, placeOf, LOVED_FROM, type Bucket } from "@/lib/ranking";
 import { MIN_SHARED, neighbourPicks } from "@/lib/taste";
-import type { BrandView, DropLabel, FeedItem, FollowState, MemberRef, Notices, PieceView, ViewerBrandState } from "@/lib/data/types";
+import type { BrandView, FeedItem, FollowState, MemberRef, Notices, PieceView, ViewerBrandState } from "@/lib/data/types";
 
 // Per-member reads. Never cached: they depend on who is signed in.
 // Each starts with connection() so Next treats it as request-time work (Clerk's
@@ -376,11 +377,13 @@ export async function getNotices(): Promise<Notices | null> {
   if (!viewer) return null;
   const seen = viewer.noticesSeenAt ?? viewer.createdAt;
 
-  const kept = (await db.userBrand.findMany({ where: { userId: viewer.id }, select: { brandId: true } })).map(
-    (k) => k.brandId
-  );
-  const now = new Date();
-  const horizon = new Date(now.getTime() + UPCOMING_DAYS * 86_400_000);
+  const likes = await db.userBrand.findMany({
+    where: { userId: viewer.id },
+    select: { brandId: true, brand: { select: { slug: true } } },
+  });
+  const kept = likes.map((k) => k.brandId);
+  const liked = new Set(likes.map((k) => k.brand.slug));
+  const horizon = new Date(Date.now() + UPCOMING_DAYS * 86_400_000).toISOString().slice(0, 10);
   const who = { select: { username: true, displayName: true, isPrivate: true } };
 
   const [followers, reviews, drops] = await Promise.all([
@@ -398,13 +401,7 @@ export async function getNotices(): Promise<Notices | null> {
           include: { user: who, brand: { select: { slug: true, name: true } } },
         })
       : [],
-    kept.length
-      ? db.drop.findMany({
-          where: { brandId: { in: kept }, date: { gte: now, lte: horizon } },
-          orderBy: { date: "asc" },
-          include: { brand: { select: { slug: true, name: true } } },
-        })
-      : [],
+    getUpcomingDrops(),
   ]);
 
   const person = (u: { username: string; displayName: string | null; isPrivate: boolean }) => ({
@@ -436,14 +433,7 @@ export async function getNotices(): Promise<Notices | null> {
 
   return {
     items,
-    upcoming: drops.map((d) => ({
-      id: d.id,
-      brandSlug: d.brand.slug,
-      brandName: d.brand.name,
-      name: d.name,
-      date: d.date.toISOString().slice(0, 10),
-      type: (d.type.charAt(0) + d.type.slice(1).toLowerCase()) as DropLabel,
-    })),
+    upcoming: drops.filter((d) => liked.has(d.brandSlug) && d.date <= horizon),
   };
 }
 

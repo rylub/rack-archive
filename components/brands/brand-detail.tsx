@@ -10,6 +10,7 @@ import { fitSummary } from "@/lib/fit";
 import { FACT_SOURCES, sourceDate, type Source } from "@/lib/data/fact-sources";
 import { longDate } from "@/lib/format";
 import { Reviews } from "@/components/brands/reviews";
+import { DropSource } from "@/components/brands/drop-source";
 import { FactCorrection } from "@/components/brands/fact-correction";
 import { ShopLinks } from "@/components/brands/shop-links";
 import { ListCard } from "@/components/lists/list-card";
@@ -243,15 +244,19 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
         <Section title="Drops" href="/drops" more="Calendar">
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {drops.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-                <span className="min-w-0 truncate font-medium">{d.name}</span>
+              <li key={d.id} className="flex flex-col gap-x-4 gap-y-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <span className="min-w-0">
+                  <span className="block font-medium">{d.name}</span>
+                  <DropSource drop={d} />
+                </span>
                 <span className="shrink-0 text-xs text-foreground/55">
                   {d.type} · {longDate(d.date)}
+                  {d.region && ` (${d.region})`}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-foreground/45">Dates are placeholders for now.</p>
+          <p className="mt-2 text-xs text-foreground/45">Dates come from the linked source and can change.</p>
         </Section>
       )}
 

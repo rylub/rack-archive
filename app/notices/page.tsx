@@ -52,6 +52,7 @@ async function NoticeList() {
                       <span className="block truncate text-sm font-medium">{d.name}</span>
                       <span className="block truncate text-xs text-foreground/50">
                         {d.brandName} · {d.type}
+                        {d.region && ` · ${d.region}`}
                       </span>
                     </span>
                   </Link>

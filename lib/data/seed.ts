@@ -12,15 +12,6 @@ export type SeedBrand = {
   tags: string[];
 };
 
-export type SeedDrop = {
-  id: string;
-  brandId: string;
-  brandName: string;
-  name: string;
-  date: string;
-  type: "Seasonal" | "Collab" | "Limited" | "Restock" | "Sale";
-};
-
 export const SEED_BRANDS: SeedBrand[] = [
   {
     id: "supreme",
@@ -178,22 +169,6 @@ export const SEED_BRANDS: SeedBrand[] = [
     description: "South London's finest export. Irreverent graphics and skate roots with global appeal.",
     tags: ["Skate", "British", "Graphic", "Drop"],
   },
-];
-
-export const SEED_DROPS: SeedDrop[] = [
-  // Placeholder schedule — illustrative, not real release dates.
-  { id: "d1", brandId: "supreme", brandName: "Supreme", name: "Winter Week 16", date: "2026-12-10", type: "Seasonal" },
-  { id: "d2", brandId: "palace", brandName: "Palace", name: "Palace x Umbro", date: "2026-12-12", type: "Collab" },
-  { id: "d3", brandId: "new-balance", brandName: "New Balance", name: "990v6 'Grey Day'", date: "2026-12-18", type: "Limited" },
-  { id: "d4", brandId: "salomon", brandName: "Salomon", name: "XT-6 'Midnight' Restock", date: "2027-01-08", type: "Restock" },
-  { id: "d5", brandId: "carhartt-wip", brandName: "Carhartt WIP", name: "Carhartt x Awake NY", date: "2027-01-15", type: "Collab" },
-  { id: "d6", brandId: "margiela", brandName: "Maison Margiela", name: "Artisanal SS27", date: "2027-01-22", type: "Seasonal" },
-  { id: "d7", brandId: "stone-island", brandName: "Stone Island", name: "Spring/Summer 2027", date: "2027-02-05", type: "Seasonal" },
-  { id: "d8", brandId: "arcteryx", brandName: "Arc'teryx", name: "Veilance Spring 2027", date: "2027-02-12", type: "Seasonal" },
-  { id: "d9", brandId: "rick-owens", brandName: "Rick Owens", name: "Mainline SS27 Delivery", date: "2027-01-29", type: "Seasonal" },
-  { id: "d10", brandId: "acne-studios", brandName: "Acne Studios", name: "Face Collection Restock", date: "2026-12-15", type: "Restock" },
-  { id: "d11", brandId: "wales-bonner", brandName: "Wales Bonner", name: "Wales Bonner x adidas", date: "2027-02-19", type: "Collab" },
-  { id: "d12", brandId: "apc", brandName: "A.P.C.", name: "Winter Sale", date: "2026-12-26", type: "Sale" },
 ];
 
 export const CAT_COLORS: Record<string, string> = {

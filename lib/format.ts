@@ -1,8 +1,10 @@
 // Dates in seed data are ISO days; format in UTC so server and client agree.
 
+// A month on its own ("2027-02") works too, for drops without an exact day.
+
 export function longDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
+    day: iso.length === 7 ? undefined : "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -11,10 +13,8 @@ export function longDate(iso: string) {
 
 export function dayMonth(iso: string) {
   const d = new Date(iso);
-  return {
-    day: d.getUTCDate(),
-    month: d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }),
-  };
+  const month = d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+  return iso.length === 7 ? { day: month, month: String(d.getUTCFullYear()) } : { day: d.getUTCDate(), month };
 }
 
 /** "3h", "2d", or a short date once it's older than a week. */
