@@ -126,7 +126,7 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
           )}
           {wide && (
             <>
-              <p className="mt-1 text-xs text-foreground/55">The score is our own judgement. These facts have a source:</p>
+              <p className="mt-1 text-xs text-foreground/55">The score is our own judgement. {sustainability.length === 1 ? "This fact has" : "These facts have"} a source:</p>
               <ul className="mt-3 grid gap-3 border-t border-border pt-3 lg:grid-cols-3 lg:gap-6">
                 {sustainability.map((f) => (
                   <li key={f.claim}>
