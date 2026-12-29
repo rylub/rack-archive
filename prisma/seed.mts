@@ -1,11 +1,11 @@
-// Seeds the brand catalogue, tags and drops. Idempotent: safe to re-run.
+// Seeds the brand catalogue and tags. Idempotent: safe to re-run.
 // Run with: npm run db:seed   (Node strips the TypeScript types natively)
 
 import { config } from "dotenv";
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, type PriceRange, type DropType } from "@prisma/client";
-import { SEED_BRANDS, SEED_DROPS } from "../lib/data/seed.ts";
+import { PrismaClient, type PriceRange } from "@prisma/client";
+import { SEED_BRANDS } from "../lib/data/seed.ts";
 import { ONBOARDING_BRANDS } from "../lib/data/onboarding-brands.ts";
 import { PROFILES, RETIRED_BRAND_IDS } from "../lib/data/profiles.ts";
 import { FACTS, FAST_FASHION } from "../lib/data/facts.ts";
@@ -69,16 +69,6 @@ async function main() {
         drops: { none: {} },
       },
     }),
-    db.drop.deleteMany({ where: { id: { in: SEED_DROPS.map((d) => d.id) } } }),
-    db.drop.createMany({
-      data: SEED_DROPS.map((d) => ({
-        id: d.id,
-        brandId: d.brandId,
-        name: d.name,
-        date: new Date(`${d.date}T00:00:00Z`),
-        type: d.type.toUpperCase() as DropType,
-      })),
-    }),
   ]);
 
   // Signature pieces. Upserted by stable id; dropped ones go only if nobody marked them.
@@ -97,15 +87,14 @@ async function main() {
     where: { id: { startsWith: "cat-", notIn: [...wanted] }, createdById: null, users: { none: {} }, ratings: { none: {} } },
   });
 
-  const [brands, tags, drops, pieces, faced] = await Promise.all([
+  const [brands, tags, pieces, faced] = await Promise.all([
     db.brand.count(),
     db.brandTag.count(),
-    db.drop.count(),
     db.piece.count({ where: { createdById: null } }),
     db.brand.count({ where: { ecoScore: { not: null } } }),
   ]);
   console.log(
-    `Seeded ${brands} brands (${profiles.size} with profiles, ${faced} with facts), ${tags} tags, ${drops} drops, ${pieces} catalogue pieces.`
+    `Seeded ${brands} brands (${profiles.size} with profiles, ${faced} with facts), ${tags} tags, ${pieces} catalogue pieces.`
   );
 }
 

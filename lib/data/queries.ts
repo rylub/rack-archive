@@ -3,18 +3,18 @@ import { tallySizes } from "@/lib/sizes";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { photoUrl } from "@/lib/photo-url";
+import { DROPS, byDate, isUpcoming } from "@/lib/data/drops";
 import { STOCK_PHOTOS, stockPhotoUrl, type StockPhoto } from "@/lib/data/stock-photos";
-import type { BrandView, CataloguePiece, DropLabel, DropView, FitLabel, FitReport, ListSummary, ListView, MemberProfile, PriceLabel, ReviewView } from "@/lib/data/types";
+import type { BrandView, CataloguePiece, DropView, FitLabel, FitReport, ListSummary, ListView, MemberProfile, PriceLabel, ReviewView } from "@/lib/data/types";
 
 // Catalogue reads are shared by every visitor, so they're cached and tagged.
 // Server actions call updateTag(...) after a write so members see their change at once.
-export const TAGS = { brands: "brands", drops: "drops" } as const;
+export const TAGS = { brands: "brands" } as const;
 
 /** Photos everyone may see: approved, and not from a private member. */
 const PUBLIC_PHOTO = { status: "APPROVED", user: { isPrivate: false } } as const;
 
 const PRICE: Record<string, PriceLabel> = { BUDGET: "Budget", MID: "Mid", PREMIUM: "Premium", LUXURY: "Luxury" };
-const title = (s: string) => (s.charAt(0) + s.slice(1).toLowerCase()) as DropLabel;
 
 /**
  * Launch profiles ship placeholder likes and ratings (seedFollowers, seedRating, seedRatingCount).
@@ -88,22 +88,11 @@ export async function getSimilarBrands(brand: BrandView, limit = 4) {
 }
 
 export async function getDrops(): Promise<DropView[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(TAGS.drops);
-
-  const drops = await db.drop.findMany({
-    orderBy: { date: "asc" },
-    include: { brand: { select: { slug: true, name: true } } },
-  });
-  return drops.map((d) => ({
-    id: d.id,
-    brandSlug: d.brand.slug,
-    brandName: d.brand.name,
-    name: d.name,
-    date: d.date.toISOString().slice(0, 10),
-    type: title(d.type),
-  }));
+  const brands = new Map((await getAllBrands()).map((b) => [b.id, b]));
+  return DROPS.flatMap(({ brandId, ...d }) => {
+    const brand = brands.get(brandId);
+    return brand ? [{ ...d, brandSlug: brand.slug, brandName: brand.name }] : [];
+  }).sort(byDate);
 }
 
 export async function getBrandDrops(brandSlug: string) {
@@ -114,10 +103,10 @@ export async function getBrandDrops(brandSlug: string) {
 export async function getUpcomingDrops(limit?: number): Promise<DropView[]> {
   "use cache";
   cacheLife("hours");
-  cacheTag(TAGS.drops);
+  cacheTag(TAGS.brands);
 
   const today = new Date().toISOString().slice(0, 10);
-  const upcoming = (await getDrops()).filter((d) => d.date >= today);
+  const upcoming = (await getDrops()).filter((d) => isUpcoming(d.date, today));
   return limit ? upcoming.slice(0, limit) : upcoming;
 }
 

@@ -1,7 +1,7 @@
 // View models passed from server queries to components. Plain, serialisable data.
 
 export type PriceLabel = "Budget" | "Mid" | "Premium" | "Luxury";
-export type DropLabel = "Seasonal" | "Collab" | "Limited" | "Restock" | "Sale";
+export type DropLabel = "Seasonal" | "Collab" | "Limited" | "Restock" | "Sale" | "Release";
 
 export type BrandView = {
   id: string;
@@ -46,9 +46,16 @@ export type DropView = {
   brandSlug: string;
   brandName: string;
   name: string;
-  /** ISO day, e.g. "2026-12-10". */
+  /** ISO day, e.g. "2027-01-09", or only the month ("2027-02") when that's all we know. */
   date: string;
   type: DropLabel;
+  /** Set when the date is for one market. */
+  region?: string;
+  /** Where the date comes from. */
+  link: string;
+  sourceName: string;
+  /** The day we read the source. */
+  checkedAt: string;
 };
 
 export type ViewerBrandState = {
