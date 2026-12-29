@@ -5,7 +5,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PageHeader, Section } from "@/components/app/section";
 import { DropSource } from "@/components/brands/drop-source";
-import { Plate } from "@/components/brands/plate";
+import { DropPicture } from "@/components/brands/drop-picture";
 import { dayMonth } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ export default async function DropsPage() {
                     <span className="block text-lg font-semibold leading-none">{day}</span>
                     <span className="text-[10px] uppercase tracking-wide text-foreground/45">{mon}</span>
                   </span>
-                  <Plate name={d.brandName} size="xs" className="aspect-[2/3] w-8 shrink-0 rounded-sm [&>span]:!text-[10px]" />
+                  <DropPicture drop={d} className="aspect-square w-14 shrink-0 rounded-md [&>span]:!text-sm" />
                   <span className="min-w-0 flex-1">
                     {/* The link covers the whole row; the source link sits above it. */}
                     <Link href={`/brands/${d.brandSlug}`} className="block text-sm font-medium after:absolute after:inset-0">

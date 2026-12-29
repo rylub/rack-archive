@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getAdmin } from "@/lib/admin";
 import { Navbar } from "@/components/layout/navbar";
-import { PageHeader, Section } from "@/components/app/section";
+import { PageHeader, Section, secondaryBtn } from "@/components/app/section";
 import { PieceImage } from "@/components/brands/piece-image";
 import { ModeratePhoto } from "@/components/admin/moderate-photo";
 import { photoUrl } from "@/lib/photo-url";
@@ -130,7 +130,11 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
-      <PageHeader title="Moderation" subtitle="Open reports, oldest first." />
+      <PageHeader title="Moderation" subtitle="Open reports, oldest first.">
+        <Link href="/admin/photos" className={secondaryBtn}>
+          Fill in photos
+        </Link>
+      </PageHeader>
       <Suspense fallback={null}>
         <Queue />
       </Suspense>

@@ -1,11 +1,14 @@
 import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { get } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
+import { decodePage, pageImages } from "@/lib/html-images";
 
 // Downloads an image from a pasted link. The server does the fetching, so a link must never be able
 // to reach anything that isn't on the public internet (this machine, the host's internal network).
 
 const MAX_BYTES = 15_000_000;
+/** How much of a web page is read. The tags that name its picture are near the top. */
+const MAX_PAGE_BYTES = 2_000_000;
 const MAX_REDIRECTS = 4;
 const TIMEOUT_MS = 15_000;
 
@@ -51,57 +54,77 @@ const publicLookup: LookupFunction = (host, options, done) => {
 };
 
 export type Fetched = { ok: true; data: Buffer } | { ok: false; error: string };
-type Step = Fetched | { redirect: string };
+/** What a link led to. `page` is its content type when that's a web page instead of an image. */
+type Loaded = { ok: true; data: Buffer; page: string | null };
+type Failed = { ok: false; error: string };
 
-const fail = (error: string) => ({ ok: false, error }) as const;
+const fail = (error: string): Failed => ({ ok: false, error });
 const UNREACHABLE = fail("Couldn't open that link. Check it and try again.");
+const COPY_IT = "Right-click the picture, choose “Copy image”, and paste that.";
+const NO_PICTURE = fail(`Couldn't find a picture on that page. ${COPY_IT}`);
 
-function open(url: URL, signal: AbortSignal): Promise<Step> {
+function open(url: URL, signal: AbortSignal): Promise<Loaded | Failed | { redirect: string }> {
   return new Promise((resolve) => {
     const req = get(
       url,
       {
         lookup: publicLookup,
         signal,
-        // Ask for formats we can store; many shops send AVIF otherwise.
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; image-fetch)", Accept: "image/webp,image/jpeg,image/png" },
+        // Ask for formats we can store; many shops send AVIF otherwise. Web pages come under "anything else".
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; image-fetch)", Accept: "image/webp,image/jpeg,image/png,*/*;q=0.1", "Accept-Encoding": "identity" },
       },
       (res) => {
-        const stop = (step: Step) => {
+        const stop = (step: Loaded | Failed | { redirect: string }) => {
           resolve(step);
           res.destroy();
         };
         res.on("error", () => resolve(UNREACHABLE));
         const status = res.statusCode ?? 0;
         if (status >= 300 && status < 400 && res.headers.location) return stop({ redirect: res.headers.location });
-        if (status !== 200) return stop(fail(`That site wouldn't send the image (error ${status}). Try another site's photo.`));
-        if (/^text\/html/i.test(res.headers["content-type"] ?? "")) {
-          return stop(fail("That link is a web page. Right-click the picture, choose “Copy image address”, and paste that."));
-        }
+        if (status !== 200) return stop(fail(`That site wouldn't send the picture (error ${status}). ${COPY_IT}`));
+        const type = res.headers["content-type"] ?? "";
+        const page = /^\s*(text\/html|application\/xhtml\+xml)\b/i.test(type) ? type : null;
         const chunks: Buffer[] = [];
         let size = 0;
+        const loaded = (): Loaded => ({ ok: true, data: Buffer.concat(chunks), page });
         res.on("data", (chunk: Buffer) => {
           size += chunk.length;
-          if (size > MAX_BYTES) stop(fail("That image is too large. Try a smaller one."));
-          else chunks.push(chunk);
+          if (!page && size > MAX_BYTES) return stop(fail("That image is too large. Try a smaller one."));
+          chunks.push(chunk);
+          if (page && size >= MAX_PAGE_BYTES) stop(loaded()); // the start of a long page is enough
         });
-        res.on("end", () => resolve(res.complete ? { ok: true, data: Buffer.concat(chunks) } : UNREACHABLE));
+        res.on("end", () => resolve(res.complete ? loaded() : UNREACHABLE));
       },
     );
     req.on("error", () => resolve(UNREACHABLE));
   });
 }
 
-/** Download the image a link points to. */
-export async function fetchImage(link: string): Promise<Fetched> {
-  let url = imageLink(link);
-  if (!url) return fail("Paste a full image link that starts with https://");
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
-  for (let i = 0; i <= MAX_REDIRECTS; i++) {
+/** Opens a link, following redirects. `url` is where it ended up. */
+async function load(start: URL, signal: AbortSignal): Promise<(Loaded & { url: URL }) | Failed> {
+  let url: URL | null = start;
+  for (let i = 0; i <= MAX_REDIRECTS && url; i++) {
     const step = await open(url, signal);
-    if (!("redirect" in step)) return step;
+    if (!("redirect" in step)) return step.ok ? { ...step, url } : step;
     url = imageLink(step.redirect, url);
-    if (!url) return UNREACHABLE;
   }
   return UNREACHABLE;
+}
+
+/** Download the image a link points to. If it's a web page, such as a product page, that's the page's main picture. */
+export async function fetchImage(link: string): Promise<Fetched> {
+  const url = imageLink(link);
+  if (!url) return fail("Paste a full link that starts with https://");
+  const signal = AbortSignal.timeout(TIMEOUT_MS); // for all of it, page and picture
+  const first = await load(url, signal);
+  if (!first.ok || !first.page) return first;
+
+  const picture = pageImages(decodePage(first.data, first.page))
+    // Many shops still write http:// here. Only the https version is ever opened.
+    .map((found) => imageLink(found.replace(/^http:/i, "https:"), first.url))
+    .find((found) => found !== null);
+  if (!picture) return NO_PICTURE;
+  const image = await load(picture, signal);
+  // One page is as far as this goes: if the "picture" is another web page, it isn't searched too.
+  return image.ok && image.page ? NO_PICTURE : image;
 }

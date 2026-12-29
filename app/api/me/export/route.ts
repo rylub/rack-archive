@@ -31,7 +31,7 @@ export async function GET() {
         select: { rating: true, quality: true, trueToSize: true, wouldBuyAgain: true, review: true, updatedAt: true, piece: { select: { id: true, name: true } } },
       },
       photos: { select: { path: true, status: true, createdAt: true, piece: { select: { id: true, name: true } } } },
-      privatePhotos: { select: { id: true, sourceUrl: true, createdAt: true, piece: { select: { id: true, name: true } } } },
+      privatePhotos: { select: { id: true, sourceUrl: true, createdAt: true, dropId: true, piece: { select: { id: true, name: true } } } },
       wears: { select: { day: true, piece: { select: { id: true, name: true } } }, orderBy: { day: "asc" } },
       lists: { select: { title: true, note: true, createdAt: true, items: { orderBy: { position: "asc" }, select: { brand: { select: { slug: true, name: true } } } } } },
       following: { select: { createdAt: true, following: { select: { username: true } } } },
@@ -40,7 +40,7 @@ export async function GET() {
   });
 
   const photos = data?.photos.map(({ path, ...p }) => ({ ...p, url: photoUrl(path) }));
-  const privatePhotos = data?.privatePhotos.map(({ id, ...p }) => ({ ...p, url: privatePhotoUrl(id) }));
+  const privatePhotos = data?.privatePhotos.map(({ id, ...p }) => ({ ...p, sourceUrl: p.sourceUrl || null, url: privatePhotoUrl(id) }));
   const body = JSON.stringify({ exportedAt: new Date().toISOString(), format: "rack-archive-export/1", ...data, photos, privatePhotos }, null, 2);
   return new Response(body, {
     headers: {

@@ -169,20 +169,23 @@ model PiecePhoto {
 /// A picture from the web that an admin uses as a piece's photo. Only they are ever shown it: these aren't ours to publish.
 model PrivatePhoto {
   id        String   @id @default(cuid())
-  pieceId   String
+  /// What it's a photo of: a piece, or a drop from lib/data/drops.ts. Always exactly one (checked by the database).
+  pieceId   String?
+  dropId    String?
   userId    String
   /// File name in the private storage bucket (see lib/photos.ts).
   path      String
-  /// Where it was copied from.
+  /// Where it was copied from: a picture or product page. Empty when a pasted picture came without a link.
   sourceUrl String
   width     Int
   height    Int
   createdAt DateTime @default(now())
 
-  piece Piece @relation(fields: [pieceId], references: [id], onDelete: Cascade)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  piece Piece? @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, pieceId])
+  @@unique([userId, dropId])
   @@index([pieceId])
 }
 

@@ -10,15 +10,15 @@ test("a private photo is only ever shown to the admin who saved it", async ({ pa
   const piece = await db.piece.findFirstOrThrow({ where: { brand: { slug: "carhartt-wip" }, createdById: null }, orderBy: { position: "asc" } });
   const url = `/pieces/${piece.id}`;
   const mine = page.getByRole("img", { name: `${piece.name}, private photo` });
-  const box = page.getByLabel("Private photo link");
+  const box = page.getByRole("textbox", { name: "Private photo" });
 
   await signIn(page, admin);
   await page.goto(url);
-  // A web page instead of a picture gets a useful answer. (Retried: the box can appear before the page reacts to it.)
+  // A web page without a picture gets a useful answer. (Retried: the box can appear before the page reacts to it.)
   await expect(async () => {
-    await box.fill("https://rack-archive.vercel.app/privacy");
+    await box.fill("https://example.com/");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "is a web page" })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole("alert").filter({ hasText: "find a picture on that page" })).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 20_000 });
 
   await box.fill(LINK);
@@ -51,7 +51,7 @@ test("a private photo is only ever shown to the admin who saved it", async ({ pa
       const html = await res.text(); // everything the server sent, including the parts that stream in late
       expect(html).toContain(piece.name);
       expect(html).not.toContain("private-photos");
-      expect(html).not.toContain("Private photo link");
+      expect(html).not.toContain("Private photo");
     }
     // Not directly, not through the image optimizer, and not from storage.
     const direct = await p.request.get(file, { maxRedirects: 0 });
