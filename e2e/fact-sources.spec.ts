@@ -23,6 +23,15 @@ test("a brand with only an index score keeps its made in as an estimate", async 
   await expect(facts.getByText("Estimate", { exact: true })).toHaveCount(2);
 });
 
+test("a fast fashion page says why its score is capped", async ({ page }) => {
+  await page.goto("/brands/hm");
+  await expect(page.getByText("Fast fashion gets 2 at most, because of how much it makes.")).toBeVisible();
+  await page.goto("/brands/burberry");
+  const facts = page.locator("dl").filter({ hasText: "Made in" });
+  await expect(facts).toContainText("2/5 · Weak"); // from the code, whatever an older database copy says
+  await expect(facts).not.toContainText("Fast fashion gets");
+});
+
 test("a brand without sources still says Estimate", async ({ page }) => {
   await page.goto("/brands/supreme");
   const facts = page.locator("dl").filter({ hasText: "Made in" });

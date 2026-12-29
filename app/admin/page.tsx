@@ -8,11 +8,21 @@ import { Navbar } from "@/components/layout/navbar";
 import { PageHeader, Section, secondaryBtn } from "@/components/app/section";
 import { PieceImage } from "@/components/brands/piece-image";
 import { ModeratePhoto } from "@/components/admin/moderate-photo";
+import { FACT_SOURCES } from "@/lib/data/fact-sources";
+import { FACTS, FAST_FASHION } from "@/lib/data/facts";
 import { photoUrl } from "@/lib/photo-url";
 import { Resolve } from "@/components/admin/resolve";
 import { ago } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Moderation — Rack Archive", robots: { index: false } };
+
+/** What the site says now, so it can be compared with a member's correction. */
+function currentFact(brandId: string, field: string) {
+  if (field === "fastFashion") return FAST_FASHION.has(brandId) ? "Yes" : "No";
+  const facts = FACTS[brandId];
+  if (field === "madeIn") return FACT_SOURCES[brandId]?.madeIn?.value ?? facts?.madeIn ?? "–";
+  return field === "ecoScore" && facts ? `${facts.eco}/5` : "–";
+}
 
 const FIELD: Record<string, string> = { madeIn: "Made in", ecoScore: "Sustainability", fastFashion: "Fast fashion", other: "Other" };
 
@@ -29,7 +39,7 @@ async function Queue() {
       where: { status: "OPEN" },
       orderBy: { createdAt: "asc" },
       take: 100,
-      include: { brand: { select: { slug: true, name: true, madeIn: true, ecoScore: true, fastFashion: true } }, user: { select: { username: true } } },
+      include: { brand: { select: { id: true, slug: true, name: true } }, user: { select: { username: true } } },
     }),
     db.reviewReport.findMany({
       where: { status: "OPEN" },
@@ -106,7 +116,7 @@ async function Queue() {
                   <Link href={`/brands/${f.brand.slug}`} className="font-semibold text-foreground underline">
                     {f.brand.name}
                   </Link>{" "}
-                  · {FIELD[f.field] ?? f.field} · now: {f.field === "madeIn" ? f.brand.madeIn : f.field === "ecoScore" ? `${f.brand.ecoScore}/5` : f.field === "fastFashion" ? (f.brand.fastFashion ? "Yes" : "No") : "–"} ·{" "}
+                  · {FIELD[f.field] ?? f.field} · now: {currentFact(f.brand.id, f.field)} ·{" "}
                   {f.user?.username ?? "deleted member"} {ago(f.createdAt.toISOString())} ago
                 </p>
                 <p className="text-foreground/80">{f.suggestion}</p>

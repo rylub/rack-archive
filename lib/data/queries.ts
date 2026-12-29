@@ -3,6 +3,7 @@ import { tallySizes } from "@/lib/sizes";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { photoUrl } from "@/lib/photo-url";
+import { FACTS, FAST_FASHION } from "@/lib/data/facts";
 import { DROPS, byDate, isUpcoming } from "@/lib/data/drops";
 import { STOCK_PHOTOS, stockPhotoUrl, type StockPhoto } from "@/lib/data/stock-photos";
 import type { BrandView, CataloguePiece, DropView, FitLabel, FitReport, ListSummary, ListView, MemberProfile, PriceLabel, ReviewView } from "@/lib/data/types";
@@ -43,6 +44,7 @@ export async function getAllBrands(): Promise<BrandView[]> {
     const ratingCount = seedCount + r.n;
     // Member ratings are 0–10 scores; the baselines were written as 0–5 stars, so double them.
     const rating = ratingCount > 0 ? (b.seedRating * 2 * seedCount + r.sum) / ratingCount : null;
+    const facts = FACTS[b.id]; // the code is newer than the database's copy, which only changes on a seed
     return {
       id: b.id,
       slug: b.slug,
@@ -55,10 +57,10 @@ export async function getAllBrands(): Promise<BrandView[]> {
       rating: rating === null ? null : Math.round(rating * 10) / 10,
       ratingCount,
       followers: (SHOW_PLACEHOLDER_COUNTS ? b.seedFollowers : 0) + b._count.users,
-      fastFashion: b.fastFashion,
-      madeIn: b.madeIn,
-      ecoScore: b.ecoScore,
-      ecoNote: b.ecoNote,
+      fastFashion: facts ? FAST_FASHION.has(b.id) : b.fastFashion,
+      madeIn: facts?.madeIn ?? b.madeIn,
+      ecoScore: facts?.eco ?? b.ecoScore,
+      ecoNote: facts?.note ?? b.ecoNote,
     };
   });
 }
