@@ -15,6 +15,14 @@ test("a sourced brand links to its sources, and its score is still an estimate",
   await expect(card("Sustainability").getByRole("link", { name: /Fashion Revolution/ })).toBeVisible();
 });
 
+test("a brand with only an index score keeps its made in as an estimate", async ({ page }) => {
+  await page.goto("/brands/nike");
+  const facts = page.locator("dl").filter({ hasText: "Made in" });
+  await expect(facts).toContainText("Scored 27% in a 2025 index");
+  await expect(facts).toContainText("This fact has a source:");
+  await expect(facts.getByText("Estimate", { exact: true })).toHaveCount(2);
+});
+
 test("a brand without sources still says Estimate", async ({ page }) => {
   await page.goto("/brands/supreme");
   const facts = page.locator("dl").filter({ hasText: "Made in" });

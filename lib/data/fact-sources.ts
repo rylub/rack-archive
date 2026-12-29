@@ -55,8 +55,8 @@ const CMA = src(
   "https://www.gov.uk/government/news/green-claims-cma-secures-landmark-changes-from-asos-boohoo-and-asda",
 );
 
-const indexScore = (score: number, extra = ""): SourcedFact => ({
-  claim: `Scored ${score}% in a 2025 index of what 200 big fashion brands publish about climate and energy${extra}. The average was 14%.`,
+const indexScore = (score: number, extra = "", start = "Scored"): SourcedFact => ({
+  claim: `${start} ${score}% in a 2025 index of what 200 big fashion brands publish about climate and energy${extra}. The average was 14%.`,
   source: INDEX,
 });
 const noTraceability: SourcedFact = {
@@ -90,7 +90,26 @@ const inditexFastFashion: SourcedFact = {
   ),
 };
 
+// Brands where the index is all we have so far. "Made in" stays an estimate for these.
+const INDEX_SCORES: Record<string, number> = {
+  puma: 51, gucci: 47, asics: 38, adidas: 37, hermes: 36, "new-balance": 29, "north-face": 28, vans: 28,
+  "saint-laurent": 27, bottega: 27, balenciaga: 27, nike: 27, jordan: 27, converse: 27, levis: 26, fendi: 21, zegna: 18,
+  prada: 15, celine: 15, dior: 15, lv: 15, burberry: 15, versace: 15, valentino: 13, moncler: 13, lee: 13, wrangler: 13,
+  "jil-sander": 11, diesel: 11, brunello: 9, mizuno: 9, reebok: 0,
+};
+const NO_TRACEABILITY = new Set(["celine", "dior", "lv", "burberry", "moncler", "jil-sander", "diesel", "brunello", "reebok"]);
+
+const fromIndex = Object.fromEntries(
+  Object.entries(INDEX_SCORES).map(([id, score]): [string, BrandSources] => [
+    id,
+    { sustainability: [indexScore(score), ...(NO_TRACEABILITY.has(id) ? [noTraceability] : [])] },
+  ]),
+);
+
 export const FACT_SOURCES: Record<string, BrandSources> = {
+  ...fromIndex,
+  // The index scores Ralph Lauren as a whole, not the Polo line.
+  "polo-ralph": { sustainability: [indexScore(28, "", "Ralph Lauren scored")] },
   zara: {
     madeIn: inditexMadeIn,
     fastFashion: {
