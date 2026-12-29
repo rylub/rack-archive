@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Terms — Rack Archive" };
 
 export default function Terms() {
   return (
-    <DocPage title="Terms" updated="21 December 2026">
+    <DocPage title="Terms" updated="28 December 2026">
       <p>By using Rack Archive you agree to these terms. They&apos;re short on purpose.</p>
       <h2>Your account</h2>
       <p>You need to be at least 13. Keep your login to yourself; you&apos;re responsible for what&apos;s posted from your account.</p>
@@ -19,8 +19,9 @@ export default function Terms() {
       </ul>
       <h2>Brand facts</h2>
       <p>
-        &ldquo;Made in&rdquo; and sustainability scores are <strong>estimates</strong> from public information, not audits or certifications. They can be
-        wrong. If you know better, use &ldquo;Suggest a correction&rdquo; on the brand page, ideally with a source. Ratings come from members and
+        Some brand facts link to their source. They are our summary of what that source said on its date, so check the link for the full picture.
+        The rest, including every sustainability score and any &ldquo;made in&rdquo; without a source, are <strong>estimates</strong> from public
+        information, not audits or certifications. Both can be wrong or out of date. If you know better, use &ldquo;Suggest a correction&rdquo; on the brand page, ideally with a source. Ratings come from members and
         are never paid for.
       </p>
       <h2>Brands and trademarks</h2>

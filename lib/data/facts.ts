@@ -5,6 +5,8 @@
 // happens). They are not audits or certifications, and the app labels them as
 // estimates everywhere they appear. Correct them here, then run `npm run db:seed`.
 //
+// Facts with a link to check live in `fact-sources.ts` and are shown instead of these.
+//
 // ecoScore scale:
 //   1  little public sign of effort, very high volume
 //   2  some programmes or targets, limited transparency
