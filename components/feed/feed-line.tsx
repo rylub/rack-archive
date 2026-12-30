@@ -13,7 +13,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
     <span
       aria-hidden
       className={cn(
-        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-plate text-[11px] font-semibold text-foreground/60",
+        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-plate text-[11px] font-semibold text-foreground/70",
         className,
       )}
     >
@@ -82,7 +82,7 @@ export function FeedLine({ item }: { item: FeedItem }) {
               ({item.list.count})
             </>
           )}
-          <span className="ml-1.5 text-xs text-foreground/40">{ago(item.at)}</span>
+          <span className="ml-1.5 text-xs text-foreground/65">{ago(item.at)}</span>
         </p>
         {item.kind === "verdict" && <Score value={item.rating} size="sm" className="mt-1" />}
         {item.kind === "piece" && item.rating !== null && <StarRating value={item.rating} readonly size="sm" className="mt-1 text-foreground/70" />}
@@ -90,11 +90,11 @@ export function FeedLine({ item }: { item: FeedItem }) {
           <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-foreground/70">{item.review}</p>
         )}
         {item.kind === "list" && (
-          <p className="mt-0.5 truncate text-xs text-foreground/50">{item.list.brands.map((b) => b.name).join(", ")}</p>
+          <p className="mt-0.5 truncate text-xs text-foreground/65">{item.list.brands.map((b) => b.name).join(", ")}</p>
         )}
       </div>
       {brand && (
-        <Link href={`/brands/${brand.slug}`} tabIndex={-1} className="shrink-0">
+        <Link href={`/brands/${brand.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
           <Plate name={brand.name} size="xs" className="aspect-[2/3] w-9 rounded ring-1 ring-border [&>span]:!text-xs" />
         </Link>
       )}

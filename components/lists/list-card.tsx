@@ -24,7 +24,7 @@ export function ListCard({ list, showOwner = true }: { list: ListSummary; showOw
         </div>
         <h3 className="mt-3 truncate text-sm font-semibold transition-opacity group-hover:opacity-70">{list.title}</h3>
       </Link>
-      <p className="mt-0.5 text-xs text-foreground/50">
+      <p className="mt-0.5 text-xs text-foreground/65">
         {list.count} {list.count === 1 ? "brand" : "brands"}
         {showOwner && (
           <>

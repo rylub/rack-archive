@@ -196,7 +196,7 @@ export default function OnboardingPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15, duration: 0.8, ease }}
-                className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/50"
+                className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/65"
               >
                 Start your collection
               </motion.p>
@@ -208,7 +208,7 @@ export default function OnboardingPage() {
               >
                 Like brands. Rank them.
                 <br />
-                <span className="text-foreground/40">Log what you own.</span>
+                <span className="text-foreground/65">Log what you own.</span>
               </motion.h1>
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
@@ -223,11 +223,11 @@ export default function OnboardingPage() {
                 >
                   Pick your brands
                 </button>
-                <p className="text-sm text-foreground/50">Takes about two minutes.</p>
+                <p className="text-sm text-foreground/65">Takes about two minutes.</p>
               </motion.div>
             </div>
 
-            <footer className="flex flex-wrap justify-center gap-x-8 gap-y-2 pb-10 text-xs text-foreground/45">
+            <footer className="flex flex-wrap justify-center gap-x-8 gap-y-2 pb-10 text-xs text-foreground/65">
               <span>Folders by kind</span>
               <span>Where it&apos;s made</span>
               <span>Sustainability estimates</span>
@@ -249,7 +249,7 @@ export default function OnboardingPage() {
             <div className="shrink-0 border-b border-border px-5 pb-5 pt-5 md:px-10 md:pb-6 md:pt-8">
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/50">Pick at least five</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/65">Pick at least five</p>
                   <h2 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
                     Which brands do you wear?
                   </h2>
@@ -260,7 +260,7 @@ export default function OnboardingPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.25 }}
-                      className="mt-1 hidden text-sm text-foreground/55 md:block"
+                      className="mt-1 hidden text-sm text-foreground/70 md:block"
                     >
                       {taste.label}
                     </motion.p>
@@ -278,9 +278,9 @@ export default function OnboardingPage() {
                       >
                         {selected.size}
                       </motion.span>
-                      {!canContinue && <span className="text-foreground/30"> / {MIN}</span>}
+                      {!canContinue && <span className="text-foreground/65"> / {MIN}</span>}
                     </div>
-                    <div className="mt-1 text-xs text-foreground/45">
+                    <div className="mt-1 text-xs text-foreground/65">
                       {canContinue ? "chosen" : `${MIN - selected.size} more to begin`}
                     </div>
                   </div>
@@ -293,7 +293,7 @@ export default function OnboardingPage() {
                     >
                       {saving ? "Saving…" : isSignedIn || !canContinue ? "Continue" : "Join to save"}
                     </button>
-                    {saveError && <p className="mt-2 font-serif text-sm italic text-foreground/55">{saveError}</p>}
+                    {saveError && <p className="mt-2 font-serif text-sm italic text-foreground/70">{saveError}</p>}
                   </div>
                 </div>
               </div>
@@ -323,12 +323,12 @@ export default function OnboardingPage() {
                           onClick={() => switchCategory(cat)}
                           className={cn(
                             "flex w-full items-baseline gap-1.5 whitespace-nowrap py-1 text-left font-serif text-xl font-light transition-colors md:justify-between md:gap-0 md:py-2.5 md:text-2xl",
-                            isActive ? "italic text-foreground" : "text-foreground/40 hover:text-foreground/80"
+                            isActive ? "italic text-foreground" : "text-foreground/65 hover:text-foreground/80"
                           )}
                         >
                           {cat}
                           {count > 0 && (
-                            <span className="font-serif text-sm not-italic text-foreground/55">{count}</span>
+                            <span className="font-serif text-sm not-italic text-foreground/70">{count}</span>
                           )}
                         </button>
                       </li>
@@ -341,19 +341,19 @@ export default function OnboardingPage() {
               <div className="flex flex-1 flex-col overflow-hidden">
                 <div className="flex shrink-0 items-center gap-4 border-b border-border px-5 py-3 md:gap-8 md:px-8 md:py-4">
                   <div className="relative flex flex-1 items-center">
-                    <Search className="absolute left-0 h-4 w-4 text-foreground/35" strokeWidth={1.25} />
+                    <Search className="absolute left-0 h-4 w-4 text-foreground/65" strokeWidth={1.25} />
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder={`Search ${activeCategory.toLowerCase()}…`}
-                      className="w-full bg-transparent py-1 pl-7 pr-6 font-serif text-xl outline-none placeholder:italic placeholder:text-foreground/35"
+                      className="w-full bg-transparent py-1 pl-7 pr-6 font-serif text-xl outline-none placeholder:italic placeholder:text-foreground/65"
                     />
                     {search && (
                       <button
                         type="button"
                         onClick={() => setSearch("")}
                         aria-label="Clear search"
-                        className="absolute right-0 text-foreground/40 hover:text-foreground"
+                        className="absolute right-0 text-foreground/65 hover:text-foreground"
                       >
                         <X className="h-4 w-4" strokeWidth={1.25} />
                       </button>
@@ -367,7 +367,7 @@ export default function OnboardingPage() {
                   >
                     Surprise me
                   </button>
-                  <span className="hidden shrink-0 font-serif text-sm italic text-foreground/45 md:inline">
+                  <span className="hidden shrink-0 font-serif text-sm italic text-foreground/65 md:inline">
                     {filtered.length} brands
                   </span>
                 </div>
@@ -428,7 +428,7 @@ export default function OnboardingPage() {
                       })}
 
                       {filtered.length === 0 && (
-                        <p className="py-16 text-center font-serif text-2xl italic text-foreground/45">
+                        <p className="py-16 text-center font-serif text-2xl italic text-foreground/65">
                           No brand called &ldquo;{search}&rdquo;.
                         </p>
                       )}
@@ -446,7 +446,7 @@ export default function OnboardingPage() {
                       transition={{ duration: 0.4, ease }}
                       className="flex shrink-0 items-center gap-6 border-t border-border px-8 py-4"
                     >
-                      <span className="shrink-0 text-[10px] uppercase tracking-[0.3em] text-foreground/40">
+                      <span className="shrink-0 text-[10px] uppercase tracking-[0.3em] text-foreground/65">
                         Your picks
                       </span>
                       <div className="flex flex-1 gap-5 overflow-x-auto [scrollbar-width:none]">

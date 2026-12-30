@@ -12,10 +12,10 @@ import { FIT_LABELS } from "@/lib/data/pieces";
 import { shopLinks } from "@/lib/shop";
 import type { PieceView } from "@/lib/data/types";
 
-const linkCls = "text-xs font-medium text-foreground/50 transition-colors hover:text-foreground";
+const linkCls = "text-xs font-medium text-foreground/65 transition-colors hover:text-foreground";
 
 function Verdict({ p }: { p: PieceView }) {
-  if (p.status === "WISHLIST") return <p className="text-xs text-foreground/50">Wanted</p>;
+  if (p.status === "WISHLIST") return <p className="text-xs text-foreground/65">Wanted</p>;
   const bits = [
     p.fit && FIT_LABELS[p.fit],
     p.quality !== null && `quality ${p.quality.toFixed(1)}`,
@@ -28,9 +28,9 @@ function Verdict({ p }: { p: PieceView }) {
           <StarRating value={p.rating} readonly size="sm" />
         </span>
       ) : (
-        <span className="text-xs text-foreground/45">Owned · not rated yet</span>
+        <span className="text-xs text-foreground/65">Owned · not rated yet</span>
       )}
-      {bits.length > 0 && <span className="text-xs text-foreground/55">{bits.join(" · ")}</span>}
+      {bits.length > 0 && <span className="text-xs text-foreground/70">{bits.join(" · ")}</span>}
     </div>
   );
 }
@@ -93,7 +93,7 @@ export function WardrobePanel({
                       <Link href={`/pieces/${p.id}`} className="text-sm font-medium hover:underline">
                         {p.name}
                       </Link>
-                      <p className="mt-0.5 text-xs text-foreground/50">
+                      <p className="mt-0.5 text-xs text-foreground/65">
                         {!brand && (
                           <>
                             <Link href={`/brands/${p.brandSlug}`} className="underline-offset-4 hover:underline">
@@ -119,7 +119,7 @@ export function WardrobePanel({
                     )}
                     {p.status === "OWNED" && p.photo !== undefined && <PhotoControl pieceId={p.id} name={p.name} photo={p.photo} />}
                     {p.status === "WISHLIST" && (
-                      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-foreground/50">
+                      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-foreground/65">
                         <span>Where to buy:</span>
                         {shopLinks(p.brandName, p.name).map((l) => (
                           <a
@@ -135,7 +135,7 @@ export function WardrobePanel({
                       </p>
                     )}
                     {p.review && (
-                      <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-foreground/65">
+                      <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-foreground/70">
                         &ldquo;{p.review}&rdquo;
                       </p>
                     )}
@@ -182,7 +182,7 @@ export function WardrobePanel({
           </button>
         ))}
 
-      <p className="mt-2 min-h-4 text-xs text-foreground/50" aria-live="polite">
+      <p className="mt-2 min-h-4 text-xs text-foreground/65" aria-live="polite">
         {error ?? (pending ? "Saving…" : "")}
       </p>
     </div>

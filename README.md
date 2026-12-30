@@ -22,6 +22,7 @@ A few choices worth a look:
 
 - **Real app, throwaway data.** The browser tests run against a production build with a fresh Postgres, real sign-in through a Clerk test app, and [stand-in photo storage](e2e/fake-storage.mjs). They [refuse to start](playwright.config.ts) if the database isn't on `localhost`.
 - **Checks what people shouldn't see.** The [private photo test](e2e/private-photos.spec.ts) tries to reach another person's photo through the page, its direct address, the image optimizer and storage.
+- **Checks accessibility.** [Every main page](e2e/accessibility.spec.ts) is checked against WCAG 2.2 A and AA with axe, in light and dark, signed out and as a member with real content, plus a keyboard check.
 - **Goes looking for races.** [One test](e2e/first-visit.spec.ts) sends a new member's first six requests at once, three times over, and expects exactly one account.
 - **Tests clean up after themselves**, without touching the members of another run that's still going.
 - **Failures come with a recording**, kept for 7 days.

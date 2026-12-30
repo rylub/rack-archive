@@ -101,7 +101,7 @@ export function PieceCatalogue({
   return (
     <div>
       {pieces.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-foreground/50">
+        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-foreground/65">
           No pieces from {brand.name} yet. Add the first one.
         </p>
       ) : (
@@ -122,7 +122,7 @@ export function PieceCatalogue({
                 <Link href={`/pieces/${p.id}`} className="group block">
                   <p className="mt-2 line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{p.name}</p>
                 </Link>
-                <p className="mt-0.5 text-xs text-foreground/50">
+                <p className="mt-0.5 text-xs text-foreground/65">
                   {[p.category, owners > 0 && `${owners} own`, wanters > 0 && `${wanters} want`].filter(Boolean).join(" · ")}
                 </p>
                 <div className="mt-auto flex gap-1.5 pt-2.5">
@@ -169,14 +169,14 @@ export function PieceCatalogue({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-foreground/70 transition-colors hover:text-foreground"
           >
             <Plus className="h-4 w-4" aria-hidden />
             Add a piece that isn&apos;t listed
           </button>
         ))}
 
-      <p className="mt-2 min-h-4 text-xs text-foreground/50" aria-live="polite">
+      <p className="mt-2 min-h-4 text-xs text-foreground/65" aria-live="polite">
         {error ?? (pending ? "Saving…" : "")}
       </p>
     </div>

@@ -30,7 +30,7 @@ export function NewList() {
         maxLength={80}
         placeholder="Title — e.g. Quiet tailoring"
         aria-label="List title"
-        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground/50"
+        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground/50"
       />
       <textarea
         value={note}
@@ -39,7 +39,7 @@ export function NewList() {
         rows={2}
         placeholder="A line on what ties them together (optional)"
         aria-label="List note"
-        className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground/50"
+        className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground/50"
       />
       <div className="flex items-center gap-4">
         <button

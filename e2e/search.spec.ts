@@ -57,3 +57,19 @@ test("closes with Escape or the shortcut, and starts fresh", async ({ page }) =>
   await page.keyboard.press("Control+k");
   await expect(dialog.locator("input")).toHaveValue("");
 });
+
+test("clicking a result opens it", async ({ page }) => {
+  await openSearch(page, "Control+k");
+  await page.keyboard.type("stussy");
+  await page.getByRole("option").first().click();
+  await page.waitForURL("**/brands/stussy");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("clicking the page behind closes it", async ({ page }) => {
+  await openSearch(page, "Control+k");
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width / 2, height - 20);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe("/"); // the click didn't also open something underneath
+});

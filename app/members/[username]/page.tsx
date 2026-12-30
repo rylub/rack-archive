@@ -60,15 +60,15 @@ async function TasteMatch({ member }: { member: MemberProfile }) {
       {m ? (
         <p>
           <span className="text-lg font-semibold tabular-nums">{m.score}%</span>{" "}
-          <span className="text-foreground/60">taste match · {m.shared} brands in common</span>
+          <span className="text-foreground/70">taste match · {m.shared} brands in common</span>
           {m.agreeOn.length > 0 && (
-            <span className="block text-xs text-foreground/50">
+            <span className="block text-xs text-foreground/65">
               You both rate or like {m.agreeOn.slice(0, 3).map((id) => names.get(id)).filter(Boolean).join(", ")}
             </span>
           )}
         </p>
       ) : (
-        <p className="text-foreground/55">Like or rate {MIN_SHARED} brands you have in common to see your taste match.</p>
+        <p className="text-foreground/70">Like or rate {MIN_SHARED} brands you have in common to see your taste match.</p>
       )}
     </div>
   );
@@ -86,7 +86,7 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
         <Avatar name={member.name} className="h-16 w-16 text-lg" />
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{member.name}</h1>
-          <p className="mt-1 text-sm text-foreground/55">This profile is private.</p>
+          <p className="mt-1 text-sm text-foreground/70">This profile is private.</p>
         </div>
       </header>
     );
@@ -110,21 +110,21 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
             <Avatar name={member.name} className="h-16 w-16 text-lg" />
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold tracking-tight">{member.name}</h1>
-              <p className="mt-0.5 text-xs text-foreground/50">
+              <p className="mt-0.5 text-xs text-foreground/65">
                 Member since {monthYear(member.since)} · {member.followers} {member.followers === 1 ? "follower" : "followers"} ·{" "}
                 {member.following} following
               </p>
               {member.bio && <p className="mt-1.5 max-w-xl text-sm text-foreground/70">{member.bio}</p>}
-              {member.isPrivate && <p className="mt-1.5 text-xs text-foreground/45">Private: only you can see this page.</p>}
+              {member.isPrivate && <p className="mt-1.5 text-xs text-foreground/65">Private: only you can see this page.</p>}
             </div>
           </div>
           <div className="flex items-center gap-4">
             {member.verdicts.length > 0 && (
-              <Link href={`/members/${member.username}/rankings`} className="text-xs font-medium text-foreground/50 hover:text-foreground">
+              <Link href={`/members/${member.username}/rankings`} className="text-xs font-medium text-foreground/65 hover:text-foreground">
                 Rankings
               </Link>
             )}
-            <Link href={`/members/${member.username}/year`} className="text-xs font-medium text-foreground/50 hover:text-foreground">
+            <Link href={`/members/${member.username}/year`} className="text-xs font-medium text-foreground/65 hover:text-foreground">
               Year in review
             </Link>
             {!member.isPrivate && <ShareButton title={`${member.name} on Rack Archive`} />}
@@ -149,7 +149,7 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
       </header>
 
       {kept.length === 0 && verdicts.length === 0 && pieces.length === 0 && lists.length === 0 && (
-        <p className="mx-auto max-w-7xl px-4 py-10 text-sm text-foreground/50 sm:px-6">Nothing logged yet.</p>
+        <p className="mx-auto max-w-7xl px-4 py-10 text-sm text-foreground/65 sm:px-6">Nothing logged yet.</p>
       )}
 
       {kept.length > 0 && (
@@ -174,16 +174,16 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {verdicts.map(({ brand, rating, review, date }) => (
               <li key={brand.id} className="flex gap-3 px-4 py-3">
-                <Link href={`/brands/${brand.slug}`} className="shrink-0">
+                <Link href={`/brands/${brand.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
                   <Plate name={brand.name} size="xs" className="aspect-[2/3] w-9 rounded ring-1 ring-border [&>span]:!text-xs" />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-3">
                     <Link href={`/brands/${brand.slug}`} className="flex items-center gap-2 text-sm font-medium hover:underline">
                       {brand.name}
-                      {keptIds.has(brand.id) && <span className="text-xs text-foreground/40">♥</span>}
+                      {keptIds.has(brand.id) && <span className="text-xs text-foreground/65">♥</span>}
                     </Link>
-                    <span className="shrink-0 text-xs text-foreground/40">{longDate(date)}</span>
+                    <span className="shrink-0 text-xs text-foreground/65">{longDate(date)}</span>
                   </div>
                   <Score value={rating} size="sm" className="mt-1" />
                   {review && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground/70">{review}</p>}
@@ -199,7 +199,7 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
           <ol className="divide-y divide-border rounded-lg border border-border bg-surface">
             {[...days].map(([day, entries]) => (
               <li key={day} className="flex gap-4 px-4 py-2.5 text-sm">
-                <span className="w-16 shrink-0 text-xs font-semibold tabular-nums text-foreground/50">{shortDay(day)}</span>
+                <span className="w-16 shrink-0 text-xs font-semibold tabular-nums text-foreground/65">{shortDay(day)}</span>
                 <span className="min-w-0 flex-1 text-foreground/75">
                   {entries.map((e, i) => (
                     <span key={e.piece.id}>
@@ -207,7 +207,7 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
                       <Link href={`/pieces/${e.piece.id}`} className="font-medium text-foreground hover:underline">
                         {e.piece.name}
                       </Link>{" "}
-                      <span className="text-foreground/45">({e.brand.name})</span>
+                      <span className="text-foreground/65">({e.brand.name})</span>
                     </span>
                   ))}
                 </span>
@@ -231,14 +231,14 @@ async function Profile({ params }: { params: PageProps<"/members/[username]">["p
                   <Link href={`/pieces/${p.id}`} className="text-sm font-medium hover:underline">
                     {p.name}
                   </Link>
-                  <p className="mt-0.5 text-xs text-foreground/50">
+                  <p className="mt-0.5 text-xs text-foreground/65">
                     <Link href={`/brands/${p.brandSlug}`} className="hover:underline">
                       {p.brandName}
                     </Link>
                     {p.category && ` · ${p.category}`}
                   </p>
                   {p.rating !== null && <StarRating value={p.rating} readonly size="sm" className="mt-1.5 text-foreground/75" />}
-                  {notes.length > 0 && <p className="mt-1 text-xs text-foreground/55">{notes.join(" · ")}</p>}
+                  {notes.length > 0 && <p className="mt-1 text-xs text-foreground/70">{notes.join(" · ")}</p>}
                   {p.review && <p className="mt-1.5 text-sm leading-relaxed text-foreground/70">{p.review}</p>}
                 </li>
               );

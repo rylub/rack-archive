@@ -29,14 +29,14 @@ export function AccountSettings({ username }: { username: string }) {
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="rounded-lg border border-border bg-surface p-4">
         <p className="text-sm font-medium">Your data</p>
-        <p className="mt-1 text-xs text-foreground/55">Ratings, reviews, likes, pieces, wears and lists, as a JSON file.</p>
+        <p className="mt-1 text-xs text-foreground/70">Ratings, reviews, likes, pieces, wears and lists, as a JSON file.</p>
         <a href="/api/me/export" className="mt-3 inline-block rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium hover:border-foreground/40">
           Download my data
         </a>
       </div>
       <div className="rounded-lg border border-border bg-surface p-4">
         <p className="text-sm font-medium">Delete account</p>
-        <p className="mt-1 text-xs text-foreground/55">Removes everything you&apos;ve logged and your login. This can&apos;t be undone.</p>
+        <p className="mt-1 text-xs text-foreground/70">Removes everything you&apos;ve logged and your login. This can&apos;t be undone.</p>
         {open ? (
           <div className="mt-3 space-y-2">
             <input
@@ -55,7 +55,7 @@ export function AccountSettings({ username }: { username: string }) {
               >
                 {pending ? "Deleting…" : "Delete forever"}
               </button>
-              <button type="button" onClick={() => setOpen(false)} className="text-xs font-medium text-foreground/50 hover:text-foreground">
+              <button type="button" onClick={() => setOpen(false)} className="text-xs font-medium text-foreground/65 hover:text-foreground">
                 Cancel
               </button>
             </div>

@@ -39,7 +39,7 @@ function Welcome({ brands }: { brands: BrandView[] }) {
           <br />
           Keep track of the pieces you own.
         </h1>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-foreground/65">
+        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-foreground/70">
           Like a film diary, for clothes. Rank brands against each other,
           see where each one is made and how sustainable it is, and mark the
           pieces you own or want.
@@ -70,7 +70,7 @@ function Welcome({ brands }: { brands: BrandView[] }) {
 function Logged({ items }: { items: LoggedItem[] }) {
   if (items.length === 0) {
     return (
-      <p className="text-sm text-foreground/50">
+      <p className="text-sm text-foreground/65">
         Nothing ranked yet. Rank a brand and it will show here.
       </p>
     );
@@ -82,7 +82,7 @@ function Logged({ items }: { items: LoggedItem[] }) {
           key={r.id}
           className="flex gap-3 rounded-lg border border-border bg-surface p-3"
         >
-          <Link href={`/brands/${r.brand.slug}`} className="shrink-0">
+          <Link href={`/brands/${r.brand.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
             <Plate
               name={r.brand.name}
               size="xs"
@@ -98,11 +98,11 @@ function Logged({ items }: { items: LoggedItem[] }) {
             </Link>
             <Score value={r.rating} size="sm" className="mt-1" />
             {r.review && (
-              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-foreground/65">
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-foreground/70">
                 {r.review}
               </p>
             )}
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-foreground/45">
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-foreground/65">
               <Avatar name={r.member.name} className="h-4 w-4 text-[7px]" />
               <Link
                 href={`/members/${r.member.username}`}
@@ -171,7 +171,7 @@ export function HomeView({
           className="w-full"
         >
           {topRated.length === 0 ? (
-            <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-foreground/55">
+            <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-foreground/70">
               No brand has been ranked yet. Open one and tap{" "}
               <span className="font-medium text-foreground">Rank it</span> to be
               first.
@@ -184,7 +184,7 @@ export function HomeView({
                     href={`/brands/${b.slug}`}
                     className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-foreground/[0.03]"
                   >
-                    <span className="w-5 text-xs tabular-nums text-foreground/40">
+                    <span className="w-5 text-xs tabular-nums text-foreground/65">
                       {i + 1}
                     </span>
                     <Plate
@@ -195,7 +195,7 @@ export function HomeView({
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
                       {b.name}
                     </span>
-                    <span className="hidden text-xs text-foreground/45 sm:inline">
+                    <span className="hidden text-xs text-foreground/65 sm:inline">
                       {b.category}
                     </span>
                     <Score value={b.rating ?? 0} size="sm" />
@@ -225,7 +225,7 @@ export function HomeView({
                       <span className="block text-sm font-semibold leading-none">
                         {day}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wide text-foreground/45">
+                      <span className="text-[10px] uppercase tracking-wide text-foreground/65">
                         {month}
                       </span>
                     </span>
@@ -233,12 +233,12 @@ export function HomeView({
                       <span className="block truncate text-sm font-medium">
                         {d.name}
                       </span>
-                      <span className="block truncate text-xs text-foreground/50">
+                      <span className="block truncate text-xs text-foreground/65">
                         {d.brandName}
                         {d.region && ` · ${d.region}`}
                       </span>
                     </span>
-                    <span className="hidden text-[10px] font-medium uppercase tracking-wide text-foreground/45 sm:inline">
+                    <span className="hidden text-[10px] font-medium uppercase tracking-wide text-foreground/65 sm:inline">
                       {d.type}
                     </span>
                   </Link>
@@ -257,7 +257,7 @@ export function HomeView({
               href={`/brands?category=${encodeURIComponent(k.name)}`}
             >
               {k.name}
-              <span className="text-foreground/40">{k.count}</span>
+              <span className="text-foreground/65">{k.count}</span>
             </Chip>
           ))}
         </div>

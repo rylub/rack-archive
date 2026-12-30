@@ -31,7 +31,7 @@ function MadeIn({ brand }: { brand: BrandView }) {
         title={sourced.source.title}
         target="_blank"
         rel="noopener noreferrer nofollow"
-        className="relative mt-0.5 block text-xs text-foreground/55 underline decoration-foreground/30 underline-offset-2 hover:text-foreground"
+        className="relative mt-0.5 block text-xs text-foreground/70 underline decoration-foreground/30 underline-offset-2 hover:text-foreground"
       >
         Source: {sourced.source.publisher}
         <span className="sr-only"> (opens in a new tab)</span>
@@ -76,7 +76,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
   return (
     <>
       {picked.length === 0 ? (
-        <p className="mx-auto max-w-7xl px-4 text-sm text-foreground/55 sm:px-6">Pick up to {MAX} brands to put side by side.</p>
+        <p className="mx-auto max-w-7xl px-4 text-sm text-foreground/70 sm:px-6">Pick up to {MAX} brands to put side by side.</p>
       ) : (
         <section className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
           <table className="w-full min-w-[560px] border-separate border-spacing-0 overflow-hidden rounded-lg border border-border bg-surface text-sm">
@@ -92,7 +92,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
                           {b.name}
                         </Link>
                       </div>
-                      <Link href={href(slugs.filter((s) => s !== b.slug))} aria-label={`Remove ${b.name}`} className="text-foreground/40 hover:text-foreground">
+                      <Link href={href(slugs.filter((s) => s !== b.slug))} aria-label={`Remove ${b.name}`} className="text-foreground/65 hover:text-foreground">
                         <X className="h-4 w-4" />
                       </Link>
                     </div>
@@ -103,7 +103,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
             <tbody>
               {rows.map(([label, cell]) => (
                 <tr key={label}>
-                  <th scope="row" className="border-b border-border p-3 text-left text-xs font-semibold text-foreground/55">
+                  <th scope="row" className="border-b border-border p-3 text-left text-xs font-semibold text-foreground/70">
                     {label}
                   </th>
                   {picked.map((b, i) => (
@@ -115,7 +115,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-foreground/45">&ldquo;est.&rdquo; values are Rack Archive estimates from public information, not certifications. Values with a source link come from that source; some cover the brand&apos;s whole group.</p>
+          <p className="mt-2 text-xs text-foreground/65">&ldquo;est.&rdquo; values are Rack Archive estimates from public information, not certifications. Values with a source link come from that source; some cover the brand&apos;s whole group.</p>
         </section>
       )}
 

@@ -56,7 +56,7 @@ function NavbarView({ pathname }: { pathname: string }) {
   const linkCls = (href: string) =>
     cn(
       "transition-colors hover:text-foreground",
-      pathname.startsWith(href) ? "text-foreground" : "text-foreground/50",
+      pathname.startsWith(href) ? "text-foreground" : "text-foreground/65",
     );
 
   return (
@@ -129,7 +129,7 @@ function NavbarView({ pathname }: { pathname: string }) {
                 <SignInButton mode="modal">
                   <button
                     type="button"
-                    className="hidden text-foreground/60 transition-colors hover:text-foreground md:inline"
+                    className="hidden text-foreground/70 transition-colors hover:text-foreground md:inline"
                   >
                     Sign in
                   </button>
@@ -213,7 +213,7 @@ function NavbarView({ pathname }: { pathname: string }) {
             </nav>
 
             <div className="mt-auto space-y-6 pt-12">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.25em] text-foreground/50">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.25em] text-foreground/65">
                 <span>Light / dark</span>
                 <ThemeToggle />
               </div>

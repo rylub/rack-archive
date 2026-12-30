@@ -131,7 +131,7 @@ export function PhotoQueue({ pieces, brands }: { pieces: QueuePiece[]; brands: Q
   return (
     <div ref={area}>
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-        <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/50 hover:text-foreground">
+        <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/65 hover:text-foreground">
           <ArrowLeft className="h-3 w-3" aria-hidden /> Moderation
         </Link>
       </div>
@@ -141,7 +141,7 @@ export function PhotoQueue({ pieces, brands }: { pieces: QueuePiece[]; brands: Q
         subtitle="Copy a picture from the web and paste it here. Only you ever see it. Upcoming drops come first, then pieces you own, ones you want, and brands you like."
       >
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-foreground/55">Brand</span>
+          <span className="text-foreground/70">Brand</span>
           <select
             value={brand}
             onChange={(e) => {
@@ -176,17 +176,17 @@ export function PhotoQueue({ pieces, brands }: { pieces: QueuePiece[]; brands: Q
             <div className="grid content-start gap-x-4 gap-y-5 grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
               <figure className="sm:row-span-2">
                 <PieceImage key={piece.id} photo={piece.photo} name={piece.name} sizes="(min-width: 640px) 192px, 88px" plate="sm" className="aspect-[4/5] w-full rounded-lg ring-1 ring-border" />
-                <figcaption className="mt-1.5 text-xs text-foreground/50">What visitors see</figcaption>
+                <figcaption className="mt-1.5 text-xs text-foreground/65">What visitors see</figcaption>
               </figure>
               <div className="min-w-0 self-center sm:self-start">
                 <div aria-live="polite" aria-atomic>
-                  <p className="text-sm font-medium text-foreground/60">{piece.brand.name}</p>
+                  <p className="text-sm font-medium text-foreground/70">{piece.brand.name}</p>
                   <h2 className="mt-0.5 text-2xl font-semibold tracking-tight">
                     <Link href={piece.href} prefetch={false} className="hover:underline">
                       {piece.name}
                     </Link>
                   </h2>
-                  {piece.category && <p className="mt-1 text-sm text-foreground/55">{piece.category}</p>}
+                  {piece.category && <p className="mt-1 text-sm text-foreground/70">{piece.category}</p>}
                 </div>
                 <a
                   ref={search}
@@ -225,7 +225,7 @@ export function PhotoQueue({ pieces, brands }: { pieces: QueuePiece[]; brands: Q
                   autoComplete="off"
                   spellCheck={false}
                   aria-describedby={`${id}-keys`}
-                  className="h-36 w-full scroll-mt-20 rounded-lg border-2 border-dashed border-foreground/25 bg-surface px-4 text-center text-base placeholder:text-foreground/50 focus:border-foreground/60"
+                  className="h-36 w-full scroll-mt-20 rounded-lg border-2 border-dashed border-foreground/25 bg-surface px-4 text-center text-base placeholder:text-foreground/65 focus:border-foreground/60"
                 />
                 {error && (
                   <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
@@ -245,7 +245,7 @@ export function PhotoQueue({ pieces, brands }: { pieces: QueuePiece[]; brands: Q
                     Undo last
                   </button>
                 </div>
-                <p id={`${id}-keys`} className="mt-4 text-xs leading-6 text-foreground/55">
+                <p id={`${id}-keys`} className="mt-4 text-xs leading-6 text-foreground/70">
                   A copied picture, an image link or a product page link all work. While the box is empty: <kbd className={kbd}>Ctrl V</kbd> saves and moves on, <kbd className={kbd}>Enter</kbd> searches
                   images, <kbd className={kbd}>→</kbd> skips, <kbd className={kbd}>←</kbd> undoes the last one.
                 </p>
@@ -255,7 +255,7 @@ export function PhotoQueue({ pieces, brands }: { pieces: QueuePiece[]; brands: Q
             <div ref={end} tabIndex={-1} className="self-start rounded-lg border border-border bg-surface p-8 text-center outline-none">
               <p className="text-lg font-semibold">{parked.length ? "That's the end of the list" : "Every one has a picture"}</p>
               {parked.length > 0 && (
-                <p className="mt-1 text-sm text-foreground/55">
+                <p className="mt-1 text-sm text-foreground/70">
                   {parked.length} {parked.length === 1 ? "piece was" : "pieces were"} skipped or didn&apos;t save.
                 </p>
               )}
@@ -289,12 +289,12 @@ function Recent({ steps, onUndo }: { steps: Step[]; onUndo: (step: Step) => void
   const newest = steps.find((s) => s.kind === "saved");
   return (
     <section aria-label="Just saved">
-      <h2 className="border-b border-border pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/60">Just saved</h2>
+      <h2 className="border-b border-border pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/70">Just saved</h2>
       <p role="status" className="sr-only">
         {newest && `Saved a picture for ${newest.piece.name}.`}
       </p>
       {steps.length === 0 ? (
-        <p className="mt-3 text-sm text-foreground/50">Each picture shows up here, so you can undo a wrong one.</p>
+        <p className="mt-3 text-sm text-foreground/65">Each picture shows up here, so you can undo a wrong one.</p>
       ) : (
         <ul className="divide-y divide-border">
           {steps
@@ -306,7 +306,7 @@ function Recent({ steps, onUndo }: { steps: Step[]; onUndo: (step: Step) => void
                 ) : (
                   <div className={cn("h-20 w-16 shrink-0 rounded-md bg-foreground/[0.07]", s.kind === "saving" && "animate-pulse")} />
                 )}
-                <div className="min-w-0 flex-1 text-xs text-foreground/55">
+                <div className="min-w-0 flex-1 text-xs text-foreground/70">
                   <p className="truncate text-sm font-medium text-foreground">{s.piece.name}</p>
                   <p className="truncate">{s.piece.brand.name}</p>
                   {s.kind === "saving" && <p>Saving…</p>}

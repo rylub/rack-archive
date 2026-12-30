@@ -28,7 +28,7 @@ export function RankQueue({ items: initialItems }: { items: Item[] }) {
     return (
       <div className="rounded-lg border border-border bg-surface p-8 text-center">
         <p className="text-lg font-semibold">{done > 0 ? `Nice: ${done} ${done === 1 ? "brand" : "brands"} ranked.` : "That's the list."}</p>
-        <p className="mt-1 text-sm text-foreground/55">Your rankings are on your collection page, and you can share them from there.</p>
+        <p className="mt-1 text-sm text-foreground/70">Your rankings are on your collection page, and you can share them from there.</p>
         <div className="mt-5 flex justify-center gap-3">
           <Link href="/collection#ratings" className={primaryBtn}>
             See my rankings
@@ -43,7 +43,7 @@ export function RankQueue({ items: initialItems }: { items: Item[] }) {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between text-xs text-foreground/50">
+      <div className="mb-3 flex items-center justify-between text-xs text-foreground/65">
         <span>
           Brand {i + 1} of {items.length}
         </span>
@@ -58,7 +58,7 @@ export function RankQueue({ items: initialItems }: { items: Item[] }) {
         <Plate name={item.name} size="xs" className="aspect-[2/3] w-14 rounded-md ring-1 ring-border" />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{item.name}</p>
-          <p className="text-xs text-foreground/50">{item.category ?? "Other"}</p>
+          <p className="text-xs text-foreground/65">{item.category ?? "Other"}</p>
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export function RankQueue({ items: initialItems }: { items: Item[] }) {
           <Score value={result.score} size="lg" />
           <p className="mt-2 text-sm font-semibold">
             #{result.rank} of {result.of}
-            {result.category ? <span className="font-normal text-foreground/55"> in {result.category}</span> : null}
+            {result.category ? <span className="font-normal text-foreground/70"> in {result.category}</span> : null}
           </p>
           <button type="button" onClick={next} className={`${primaryBtn} mt-4`}>
             {i + 1 < items.length ? "Next brand" : "Finish"}
@@ -85,7 +85,7 @@ export function RankQueue({ items: initialItems }: { items: Item[] }) {
             }}
             onCancel={next}
           />
-          <button type="button" onClick={next} className="mt-3 text-xs font-medium text-foreground/50 hover:text-foreground">
+          <button type="button" onClick={next} className="mt-3 text-xs font-medium text-foreground/65 hover:text-foreground">
             Skip this one →
           </button>
         </>

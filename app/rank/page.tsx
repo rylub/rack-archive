@@ -34,7 +34,7 @@ export default function RankPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <PageHeader title="Rank your brands" subtitle="Compare the brands you like against each other. It takes a few taps each." />
-      <p className="mx-auto -mt-4 mb-6 max-w-xl px-4 text-sm text-foreground/55 sm:px-6">
+      <p className="mx-auto -mt-4 mb-6 max-w-xl px-4 text-sm text-foreground/70 sm:px-6">
         Know your order already? <Link href="/rank/import" className="font-medium text-foreground underline-offset-4 hover:underline">Paste a list instead</Link>.
       </p>
       <Suspense fallback={<div className="mx-auto h-64 max-w-xl animate-pulse rounded-lg bg-foreground/[0.04]" />}>

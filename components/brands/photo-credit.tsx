@@ -6,7 +6,7 @@ const link = "underline underline-offset-2 hover:text-foreground";
 /** The credit an openly licensed photo needs: title, photographer, licence, and that we changed it. */
 export function PhotoCredit({ photo, className }: { photo: StockPhoto; className?: string }) {
   return (
-    <p className={cn("text-[11px] leading-snug text-foreground/45", className)}>
+    <p className={cn("text-[11px] leading-snug text-foreground/65", className)}>
       Photo:{" "}
       <a href={photo.source} target="_blank" rel="noopener noreferrer" className={link}>
         {photo.title}

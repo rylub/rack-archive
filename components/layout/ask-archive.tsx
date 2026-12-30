@@ -139,15 +139,15 @@ export function AskArchive({
             >
               <header className="flex items-start justify-between border-b border-border px-8 pb-6 pt-8">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-foreground/40">Concierge</p>
+                  <p className="text-[11px] uppercase tracking-[0.28em] text-foreground/65">Concierge</p>
                   <h2 className="mt-1 font-serif text-4xl font-light italic">Ask the Archive</h2>
-                  {topic && <p className="mt-1 font-serif text-sm italic text-foreground/50">On {topic}</p>}
+                  {topic && <p className="mt-1 font-serif text-sm italic text-foreground/65">On {topic}</p>}
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close"
-                  className="mt-1 text-foreground/40 transition-colors hover:text-foreground"
+                  className="mt-1 text-foreground/65 transition-colors hover:text-foreground"
                 >
                   <X className="h-5 w-5" strokeWidth={1.25} />
                 </button>
@@ -165,7 +165,7 @@ export function AskArchive({
                           <button
                             type="button"
                             onClick={() => send(s)}
-                            className="w-full border-b border-border py-4 text-left font-serif text-lg italic text-foreground/60 transition-colors hover:text-foreground"
+                            className="w-full border-b border-border py-4 text-left font-serif text-lg italic text-foreground/70 transition-colors hover:text-foreground"
                           >
                             {s}
                           </button>
@@ -177,7 +177,7 @@ export function AskArchive({
 
                 {messages.map((m, i) =>
                   m.role === "user" ? (
-                    <p key={i} className="ml-auto max-w-[85%] text-right text-[14px] leading-relaxed text-foreground/60">
+                    <p key={i} className="ml-auto max-w-[85%] text-right text-[14px] leading-relaxed text-foreground/70">
                       {m.text}
                     </p>
                   ) : (
@@ -191,17 +191,17 @@ export function AskArchive({
                 )}
 
                 {pending && (
-                  <p className="font-serif text-lg italic text-foreground/40">
+                  <p className="font-serif text-lg italic text-foreground/65">
                     Consulting the archive<span className="animate-pulse">…</span>
                   </p>
                 )}
-                {error && <p className="font-serif text-lg italic text-foreground/55">{error}</p>}
+                {error && <p className="font-serif text-lg italic text-foreground/70">{error}</p>}
                 {needsAuth && (
                   <div className="border-t border-border pt-8">
                     <p className="font-serif text-2xl font-light leading-snug">
                       The concierge is for <em>members</em>.
                     </p>
-                    <p className="mt-2 font-serif text-lg italic text-foreground/55">
+                    <p className="mt-2 font-serif text-lg italic text-foreground/70">
                       Sign in and your question will be waiting.
                     </p>
                     <SignInButton mode="modal">
@@ -235,7 +235,7 @@ export function AskArchive({
                   }}
                   rows={1}
                   placeholder="Write a question…"
-                  className="max-h-40 flex-1 resize-none border-b border-foreground/20 bg-transparent pb-2 font-serif text-lg outline-none placeholder:italic placeholder:text-foreground/35 focus:border-foreground/60"
+                  className="max-h-40 flex-1 resize-none border-b border-foreground/20 bg-transparent pb-2 font-serif text-lg outline-none placeholder:italic placeholder:text-foreground/65 focus:border-foreground/60"
                 />
                 <button
                   type="submit"

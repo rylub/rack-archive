@@ -10,7 +10,7 @@ import type { ViewerBrandState } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
 const MAX_REVIEW = 1200;
-const textBtn = "text-xs font-medium text-foreground/50 transition-colors hover:text-foreground";
+const textBtn = "text-xs font-medium text-foreground/65 transition-colors hover:text-foreground";
 
 /** Like a brand, rank it against others in its kind, and review it. Liked brands fill the member's folders. */
 export function BrandActions({ slug, name, initial }: { slug: string; name: string; initial: ViewerBrandState }) {
@@ -28,7 +28,7 @@ export function BrandActions({ slug, name, initial }: { slug: string; name: stri
   if (!initial.signedIn) {
     return (
       <div className="rounded-lg border border-border bg-surface p-4">
-        <p className="text-sm text-foreground/60">Like {name}, rank it against other brands and log the pieces you own.</p>
+        <p className="text-sm text-foreground/70">Like {name}, rank it against other brands and log the pieces you own.</p>
         <SignInButton mode="modal">
           <button
             type="button"
@@ -106,7 +106,7 @@ export function BrandActions({ slug, name, initial }: { slug: string; name: stri
           type="button"
           onClick={toggleLike}
           aria-pressed={liked}
-          className="flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-foreground/60 transition-colors hover:text-foreground"
+          className="flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-foreground/70 transition-colors hover:text-foreground"
         >
           <Heart className={cn("h-7 w-7 transition", liked && "fill-current text-foreground")} strokeWidth={1.5} />
           {liked ? "Liked" : "Like"}
@@ -118,7 +118,7 @@ export function BrandActions({ slug, name, initial }: { slug: string; name: stri
               <div className="min-w-0">
                 <p className="text-sm font-semibold">
                   {rank ? `#${rank.place} of ${rank.of}` : "Ranked"}
-                  {rank?.category ? <span className="font-normal text-foreground/55"> in {rank.category}</span> : null}
+                  {rank?.category ? <span className="font-normal text-foreground/70"> in {rank.category}</span> : null}
                 </p>
                 <div className="mt-0.5 flex gap-3">
                   <button type="button" onClick={() => setRanking(true)} className={textBtn}>
@@ -132,7 +132,7 @@ export function BrandActions({ slug, name, initial }: { slug: string; name: stri
             </div>
           ) : (
             <div>
-              <p className="text-[11px] font-medium text-foreground/60">Your ranking</p>
+              <p className="text-[11px] font-medium text-foreground/70">Your ranking</p>
               <button
                 type="button"
                 onClick={() => setRanking(true)}
@@ -161,10 +161,10 @@ export function BrandActions({ slug, name, initial }: { slug: string; name: stri
                 rows={4}
                 autoFocus
                 placeholder={`What should someone know about ${name}? Fit, quality, the piece that won you over…`}
-                className="w-full resize-none rounded-md border border-border bg-background p-3 text-sm leading-relaxed outline-none placeholder:text-foreground/35 focus:border-foreground/40"
+                className="w-full resize-none rounded-md border border-border bg-background p-3 text-sm leading-relaxed outline-none placeholder:text-foreground/65 focus:border-foreground/40"
               />
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-xs tabular-nums text-foreground/40">
+                <span className="text-xs tabular-nums text-foreground/65">
                   {draft.length}/{MAX_REVIEW}
                 </span>
                 <div className="flex items-center gap-4">
@@ -209,7 +209,7 @@ export function BrandActions({ slug, name, initial }: { slug: string; name: stri
         </div>
       )}
 
-      <p className="mt-3 min-h-4 text-xs text-foreground/50" aria-live="polite">
+      <p className="mt-3 min-h-4 text-xs text-foreground/65" aria-live="polite">
         {error ?? (pending ? "Saving…" : (status ?? ""))}
       </p>
     </div>

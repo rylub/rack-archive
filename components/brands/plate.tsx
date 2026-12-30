@@ -46,8 +46,10 @@ export function Plate({
       className={cn("relative flex items-center justify-center overflow-hidden bg-plate", className)}
       style={{ backgroundColor: `var(--tone-${tone(name)})` }}
     >
+      {/* Faint on purpose: decoration only, since the brand's name is always written beside it. */}
       <span
         aria-hidden
+        data-monogram
         className="select-none font-serif font-normal italic leading-none text-foreground/25"
         style={{ fontSize }}
       >
@@ -82,7 +84,7 @@ export function BrandCard({
         )}
       </div>
       <p className="mt-2 truncate text-[13px] font-medium leading-tight">{brand.name}</p>
-      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-foreground/50">
+      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-foreground/65">
         {rating !== null ? (
           <Score value={rating} size="sm" className="h-5 min-w-6 rounded-md px-1 text-[11px]" />
         ) : mine ? (

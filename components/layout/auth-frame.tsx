@@ -20,7 +20,7 @@ export function AuthFrame({
           Rack Archive
         </Link>
         <div className="relative mt-16 lg:mt-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/50">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/65">{eyebrow}</p>
           <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight lg:text-5xl">{title}</h1>
         </div>
       </div>

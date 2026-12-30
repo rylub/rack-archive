@@ -23,7 +23,7 @@ export function PageHeader({
     >
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
-        {subtitle && <div className="mt-1 text-sm text-foreground/55">{subtitle}</div>}
+        {subtitle && <div className="mt-1 text-sm text-foreground/70">{subtitle}</div>}
       </div>
       {children && <div className="flex shrink-0 flex-wrap items-center gap-3">{children}</div>}
     </header>
@@ -51,8 +51,8 @@ export function Section({
   return (
     <section id={id} className={cn("mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-8", className)}>
       <div className="mb-4 flex items-center justify-between gap-4 border-b border-border pb-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/60">{title}</h2>
-        <div className="flex items-center gap-4 text-xs text-foreground/50">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/70">{title}</h2>
+        <div className="flex items-center gap-4 text-xs text-foreground/65">
           {aside}
           {href && (
             <Link href={href} className="inline-flex items-center gap-0.5 transition-colors hover:text-foreground">
@@ -71,25 +71,26 @@ export function Section({
 export function Stats({ items }: { items: { label: string; value: React.ReactNode; href?: string }[] }) {
   return (
     <dl className="grid grid-cols-2 divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-4 sm:divide-x">
-      {items.map((s) => {
-        const body = (
-          <>
-            <dd className="text-2xl font-semibold tabular-nums tracking-tight">{s.value}</dd>
-            <dt className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-foreground/50">{s.label}</dt>
-          </>
-        );
-        return (
-          <div key={s.label} className="border-b border-border px-4 py-3 last:border-b-0 sm:border-b-0 [&:nth-child(odd)]:border-r sm:[&:nth-child(odd)]:border-r-0">
+      {items.map((s) => (
+        // Label first for screen readers, number first on screen.
+        <div
+          key={s.label}
+          className="relative flex flex-col-reverse justify-end border-b border-border px-4 py-3 last:border-b-0 sm:border-b-0 [&:nth-child(odd)]:border-r sm:[&:nth-child(odd)]:border-r-0"
+        >
+          <dt className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-foreground/65">{s.label}</dt>
+          <dd className="text-2xl font-semibold tabular-nums tracking-tight">
             {s.href ? (
-              <Link href={s.href} className="block transition-opacity hover:opacity-70">
-                {body}
+              // Covers the whole box, so all of it can be clicked.
+              <Link href={s.href} className="transition-opacity after:absolute after:inset-0 hover:opacity-70">
+                {s.value}
+                <span className="sr-only"> {s.label}</span>
               </Link>
             ) : (
-              body
+              s.value
             )}
-          </div>
-        );
-      })}
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }

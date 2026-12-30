@@ -12,6 +12,12 @@ import type { BrandView, CataloguePiece, DropView, FitLabel, FitReport, ListSumm
 // Server actions call updateTag(...) after a write so members see their change at once.
 export const TAGS = { brands: "brands" } as const;
 
+/**
+ * Prisma loads ratings and their authors in two steps. If a member deletes their account in between,
+ * the rating arrives without its author, whatever the types say.
+ */
+const hasAuthor = (r: { user: unknown }) => !!r.user;
+
 /** Photos everyone may see: approved, and not from a private member. */
 export const PUBLIC_PHOTO = { status: "APPROVED", user: { isPrivate: false } } as const;
 
@@ -125,7 +131,7 @@ export async function getBrandReviews(brandId: string, limit = 12): Promise<Revi
     include: { user: { select: { displayName: true, username: true, isPrivate: true } } },
   });
   return rows
-    .filter((r) => r.review && r.review.trim())
+    .filter((r) => r.review?.trim() && hasAuthor(r))
     .map((r) => ({
       id: r.id,
       author: r.user.displayName ?? "A member",
@@ -422,7 +428,7 @@ export async function getRecentlyLogged(limit = 12): Promise<LoggedItem[]> {
   const byId = new Map(all.map((b) => [b.id, b]));
   return rows.flatMap((r) => {
     const brand = byId.get(r.brandId);
-    return brand
+    return brand && hasAuthor(r)
       ? [{
           id: r.id,
           at: r.updatedAt.toISOString(),
@@ -523,7 +529,7 @@ export async function getPiece(id: string): Promise<PieceDetail | null> {
       buyAgain: again.length ? again.filter(Boolean).length / again.length : null,
     },
     reviews: p.ratings
-      .filter((r) => r.review?.trim())
+      .filter((r) => r.review?.trim() && hasAuthor(r))
       .map((r) => ({
         id: r.id,
         author: r.user.displayName ?? "A member",

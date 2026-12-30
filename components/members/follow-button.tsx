@@ -17,7 +17,7 @@ export function FollowButton({ username, name, initial }: { username: string; na
 
   if (initial.self) {
     return (
-      <Link href="/collection" className={cn(base, "border border-border text-foreground/60 hover:text-foreground")}>
+      <Link href="/collection" className={cn(base, "border border-border text-foreground/70 hover:text-foreground")}>
         Edit your archive
       </Link>
     );
@@ -68,7 +68,7 @@ export function FollowButton({ username, name, initial }: { username: string; na
           `Follow ${name}`
         )}
       </button>
-      {error && <p className="mt-1 text-xs text-foreground/55">{error}</p>}
+      {error && <p className="mt-1 text-xs text-foreground/70">{error}</p>}
     </div>
   );
 }

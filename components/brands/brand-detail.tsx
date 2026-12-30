@@ -48,7 +48,7 @@ function Meter({ value }: { value: number }) {
 
 function SourceLine({ source }: { source: Source }) {
   return (
-    <p className="mt-1 text-[11px] leading-relaxed text-foreground/55">
+    <p className="mt-1 text-[11px] leading-relaxed text-foreground/70">
       Source:{" "}
       <a
         href={source.url}
@@ -69,10 +69,10 @@ function SourceLine({ source }: { source: Source }) {
 function Fact({ label, estimate, className, children }: { label: string; estimate?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("rounded-lg border border-border bg-surface p-4", className)}>
-      <dt className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">
+      <dt className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/65">
         {label}
         {estimate && (
-          <span className="rounded-sm border border-border px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-foreground/50">
+          <span className="rounded-sm border border-border px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-foreground/65">
             Estimate
           </span>
         )}
@@ -93,7 +93,7 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
       <dl className={cn("grid gap-3 sm:grid-cols-2", wide ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
         <Fact label="Fast fashion">
           <p className="text-lg font-semibold">{brand.fastFashion ? "Yes" : "No"}</p>
-          <p className="mt-1 text-xs leading-relaxed text-foreground/55">
+          <p className="mt-1 text-xs leading-relaxed text-foreground/70">
             {brand.fastFashion
               ? (fastFashion?.claim ?? "Rapid trend turnover, very high volume, low prices.")
               : "Not a fast-fashion business model."}
@@ -104,11 +104,11 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
           <p className="text-lg font-semibold leading-snug">{madeIn?.value ?? brand.madeIn ?? "Not known"}</p>
           {madeIn && (
             <>
-              <p className="mt-1 text-xs leading-relaxed text-foreground/55">{madeIn.claim}</p>
+              <p className="mt-1 text-xs leading-relaxed text-foreground/70">{madeIn.claim}</p>
               <SourceLine source={madeIn.source} />
             </>
           )}
-          {brand.origin && <p className="mt-1 text-xs text-foreground/55">Brand from {brand.origin}</p>}
+          {brand.origin && <p className="mt-1 text-xs text-foreground/70">Brand from {brand.origin}</p>}
         </Fact>
         <Fact label="Sustainability" estimate className={wide ? "order-last sm:col-span-2 lg:col-span-3" : undefined}>
           {brand.ecoScore !== null ? (
@@ -120,14 +120,14 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
                 <Meter value={brand.ecoScore} />
               </p>
               {/* Our unsourced note gives way to the sourced facts below. */}
-              {brand.ecoNote && !wide && <p className="mt-1 text-xs leading-relaxed text-foreground/55">{brand.ecoNote}</p>}
+              {brand.ecoNote && !wide && <p className="mt-1 text-xs leading-relaxed text-foreground/70">{brand.ecoNote}</p>}
             </>
           ) : (
-            <p className="text-lg font-semibold text-foreground/50">Not rated yet</p>
+            <p className="text-lg font-semibold text-foreground/65">Not rated yet</p>
           )}
           {wide && (
             <>
-              <p className="mt-1 text-xs text-foreground/55">
+              <p className="mt-1 text-xs text-foreground/70">
                 The score is our own judgement.{" "}
                 {brand.fastFashion && `Fast fashion gets ${FAST_FASHION_CAP} at most, because of how much it makes. `}
                 {sustainability.length === 1 ? "This fact has" : "These facts have"} a source:
@@ -147,17 +147,17 @@ export function BrandFacts({ brand, fit }: { brand: BrandView; fit: FitReport })
           {brand.rating !== null ? (
             <p className="flex items-center gap-2 text-lg font-semibold">
               <Score value={brand.rating} size="md" />
-              <span className="text-xs font-normal text-foreground/55">
+              <span className="text-xs font-normal text-foreground/70">
                 out of 10 · {brand.ratingCount.toLocaleString()} {brand.ratingCount === 1 ? "ranking" : "rankings"}
               </span>
             </p>
           ) : (
-            <p className="text-lg font-semibold text-foreground/50">Not ranked yet</p>
+            <p className="text-lg font-semibold text-foreground/65">Not ranked yet</p>
           )}
-          <p className="mt-1 text-xs leading-relaxed text-foreground/55">{fitLine ?? "No fit reports from owners yet."}</p>
+          <p className="mt-1 text-xs leading-relaxed text-foreground/70">{fitLine ?? "No fit reports from owners yet."}</p>
         </Fact>
       </dl>
-      <div className="mt-3 flex items-start gap-1.5 text-xs text-foreground/45">
+      <div className="mt-3 flex items-start gap-1.5 text-xs text-foreground/65">
         <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
         <div>
         {sourced ? (
@@ -190,7 +190,7 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
             <Plate name={brand.name} size="xs" className="aspect-[2/3] w-16 shrink-0 rounded-md ring-1 ring-border md:hidden" />
             <div className="min-w-0">
               <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{brand.name}</h1>
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/55">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/70">
                 {brand.category && (
                   <Link href={`/brands?category=${encodeURIComponent(brand.category)}`} className="font-medium text-foreground underline-offset-4 hover:underline">
                     {brand.category}
@@ -218,7 +218,7 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
           <div className="mt-4">
             <ShopLinks brand={brand.name} />
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-foreground/60">
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-foreground/70">
             <span>
               <span className="font-semibold text-foreground">{brand.followers.toLocaleString()}</span>{" "}
               {brand.followers === 1 ? "like" : "likes"}
@@ -227,7 +227,7 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
               <span className="font-semibold text-foreground">{brand.ratingCount.toLocaleString()}</span>{" "}
               {brand.ratingCount === 1 ? "ranking" : "rankings"}
             </span>
-            <Link href={`/compare?b=${brand.slug}`} className="text-xs font-medium text-foreground/50 hover:text-foreground">
+            <Link href={`/compare?b=${brand.slug}`} className="text-xs font-medium text-foreground/65 hover:text-foreground">
               Compare
             </Link>
             <ShareButton title={`${brand.name} — Rack Archive`} />
@@ -257,7 +257,7 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
                     <span className="block font-medium">{d.name}</span>
                     <DropSource drop={d} />
                   </span>
-                  <span className="shrink-0 text-xs text-foreground/55">
+                  <span className="shrink-0 text-xs text-foreground/70">
                     {d.type} · {longDate(d.date)}
                     {d.region && ` (${d.region})`}
                   </span>
@@ -265,7 +265,7 @@ export function BrandDetail({ brand, drops, similar, reviews, fit, actions, piec
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-foreground/45">Dates come from the linked source and can change.</p>
+          <p className="mt-2 text-xs text-foreground/65">Dates come from the linked source and can change.</p>
         </Section>
       )}
 

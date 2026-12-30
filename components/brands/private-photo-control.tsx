@@ -28,7 +28,7 @@ export function PrivatePhotoControl({ pieceId, saved }: { pieceId: string; saved
         e.preventDefault();
         save(readLink(text));
       }}
-      className="mt-3 rounded-md border border-dashed border-border p-2.5 text-xs text-foreground/55"
+      className="mt-3 rounded-md border border-dashed border-border p-2.5 text-xs text-foreground/70"
     >
       <label htmlFor={id} className="flex items-center gap-1.5 font-medium text-foreground/70">
         <Lock className="h-3 w-3" aria-hidden /> Private photo

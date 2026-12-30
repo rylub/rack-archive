@@ -24,7 +24,7 @@ export async function ForYou({
     if (!emptyPrompt) return null;
     return (
       <Section title="For you">
-        <p className="text-sm text-foreground/55">
+        <p className="text-sm text-foreground/70">
           Like a few brands and we&apos;ll suggest others.{" "}
           <Link
             href="/onboarding"
@@ -52,7 +52,7 @@ export async function ForYou({
             {tastePicks.map(({ brand, from }) => (
               <div key={brand.id}>
                 <BrandCard brand={brand} />
-                <p className="mt-0.5 truncate text-[11px] text-foreground/40">
+                <p className="mt-0.5 truncate text-[11px] text-foreground/65">
                   {from === 1 ? "1 similar member" : `${from} similar members`}
                 </p>
               </div>
@@ -72,7 +72,7 @@ export async function ForYou({
           {recs.map(({ brand, because }) => (
             <div key={brand.id} title={because}>
               <BrandCard brand={brand} />
-              <p className="mt-0.5 truncate text-[11px] text-foreground/40">
+              <p className="mt-0.5 truncate text-[11px] text-foreground/65">
                 {because.replace("Because you like", "Similar to")}
               </p>
             </div>

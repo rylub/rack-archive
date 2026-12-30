@@ -60,7 +60,7 @@ async function Queue() {
       ].map((group) => (
         <Section key={group.title} title={group.title}>
           {group.rows.length === 0 ? (
-            <p className="text-sm text-foreground/50">{group.empty}</p>
+            <p className="text-sm text-foreground/65">{group.empty}</p>
           ) : (
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
               {group.rows.map((p) => (
@@ -71,7 +71,7 @@ async function Queue() {
                   <Link href={`/pieces/${p.piece.id}`} className="mt-1.5 block truncate text-sm font-medium hover:underline">
                     {p.piece.brand.name} {p.piece.name}
                   </Link>
-                  <p className="truncate text-xs text-foreground/50">
+                  <p className="truncate text-xs text-foreground/65">
                     {p.user.username} · {ago(p.createdAt.toISOString())}
                   </p>
                   <ModeratePhoto id={p.id} waiting={p.status === "PENDING"} />
@@ -84,12 +84,12 @@ async function Queue() {
 
       <Section title={`Reported reviews · ${reviews.length}`}>
         {reviews.length === 0 ? (
-          <p className="text-sm text-foreground/50">Nothing to review.</p>
+          <p className="text-sm text-foreground/65">Nothing to review.</p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {reviews.map((r) => (
               <li key={r.id} className="space-y-1.5 px-4 py-3 text-sm">
-                <p className="text-xs text-foreground/55">
+                <p className="text-xs text-foreground/70">
                   <span className="font-semibold text-foreground">{r.reason}</span> · reported by {r.user.username} {ago(r.createdAt.toISOString())} ago ·{" "}
                   review by {r.rating.user.username} of{" "}
                   <Link href={`/brands/${r.rating.brand.slug}`} className="underline">
@@ -107,12 +107,12 @@ async function Queue() {
 
       <Section title={`Fact corrections · ${facts.length}`}>
         {facts.length === 0 ? (
-          <p className="text-sm text-foreground/50">Nothing to review.</p>
+          <p className="text-sm text-foreground/65">Nothing to review.</p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {facts.map((f) => (
               <li key={f.id} className="space-y-1.5 px-4 py-3 text-sm">
-                <p className="text-xs text-foreground/55">
+                <p className="text-xs text-foreground/70">
                   <Link href={`/brands/${f.brand.slug}`} className="font-semibold text-foreground underline">
                     {f.brand.name}
                   </Link>{" "}
@@ -130,7 +130,7 @@ async function Queue() {
             ))}
           </ul>
         )}
-        <p className="mt-2 text-xs text-foreground/45">Apply accepted fixes in lib/data/facts.ts, then run npm run db:seed.</p>
+        <p className="mt-2 text-xs text-foreground/65">Apply accepted fixes in lib/data/facts.ts, then run npm run db:seed.</p>
       </Section>
     </>
   );

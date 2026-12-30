@@ -88,7 +88,7 @@ export function RankFlow({
                 className={cn(choiceBtn, "min-h-20")}
               >
                 {b.label}
-                <span className="text-[11px] font-normal text-foreground/50">{b.hint}</span>
+                <span className="text-[11px] font-normal text-foreground/65">{b.hint}</span>
               </button>
             ))}
           </div>
@@ -96,7 +96,7 @@ export function RankFlow({
       ) : (
         <>
           <p className="text-sm font-semibold">Which do you prefer?</p>
-          <p className="mt-0.5 text-xs text-foreground/50">
+          <p className="mt-0.5 text-xs text-foreground/65">
             Question {phase.history.length + 1} of up to {maxQuestions(phase.others.length)} · among {kind(phase.category)} you ranked
             &ldquo;{BUCKETS[phase.bucket].label.toLowerCase()}&rdquo;
           </p>
@@ -104,7 +104,7 @@ export function RankFlow({
             <button type="button" disabled={pending} onClick={() => choose("better")} className={choiceBtn}>
               {name}
             </button>
-            <span className="self-center text-xs text-foreground/40">or</span>
+            <span className="self-center text-xs text-foreground/65">or</span>
             <button type="button" disabled={pending} onClick={() => choose("worse")} className={choiceBtn}>
               {phase.others[compareIndex(phase.search)].name}
             </button>
@@ -113,7 +113,7 @@ export function RankFlow({
             type="button"
             disabled={pending}
             onClick={() => choose("tie")}
-            className="mt-2 w-full rounded-md py-2 text-xs font-medium text-foreground/55 transition-colors hover:text-foreground"
+            className="mt-2 w-full rounded-md py-2 text-xs font-medium text-foreground/70 transition-colors hover:text-foreground"
           >
             Too close to call
           </button>
@@ -121,10 +121,10 @@ export function RankFlow({
       )}
 
       <div className="mt-2 flex items-center justify-between text-xs">
-        <button type="button" onClick={phase.kind === "compare" ? undo : onCancel} disabled={pending} className="font-medium text-foreground/50 hover:text-foreground">
+        <button type="button" onClick={phase.kind === "compare" ? undo : onCancel} disabled={pending} className="font-medium text-foreground/65 hover:text-foreground">
           {phase.kind === "compare" ? "← Back" : "Cancel"}
         </button>
-        <span className="text-foreground/45" aria-live="polite">
+        <span className="text-foreground/65" aria-live="polite">
           {error ?? (pending ? "Working…" : "")}
         </span>
       </div>

@@ -23,7 +23,7 @@ export function ModeratePhoto({ id, waiting }: { id: string; waiting: boolean })
       <button type="button" disabled={pending} onClick={() => act("remove")} className={btn}>
         Delete
       </button>
-      {error && <span className="text-xs text-foreground/55">{error}</span>}
+      {error && <span className="text-xs text-foreground/70">{error}</span>}
     </div>
   );
 }
