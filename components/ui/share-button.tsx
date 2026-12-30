@@ -31,7 +31,7 @@ export function ShareButton({ title, className }: { title: string; className?: s
       type="button"
       onClick={share}
       className={cn(
-        "text-xs font-medium text-foreground/50 transition-colors hover:text-foreground",
+        "text-xs font-medium text-foreground/65 transition-colors hover:text-foreground",
         className,
       )}
     >

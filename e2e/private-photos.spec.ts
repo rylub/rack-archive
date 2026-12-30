@@ -35,7 +35,9 @@ test("a private photo is only ever shown to the admin who saved it", async ({ pa
   // It doesn't claim the admin owns the piece.
   expect(await db.userPiece.count({ where: { user: { clerkId: admin.clerkId } } })).toBe(0);
   await page.goto("/brands/carhartt-wip");
-  await expect(page.locator(`img[src="${file}"]`)).toBeVisible();
+  const onCard = page.locator(`img[src="${file}"]`);
+  await expect(onCard).toHaveCount(1); // there can be two for a moment while the page streams in
+  await expect(onCard).toBeVisible();
   // The same check used on others below does find it for the admin.
   for (const path of [url, "/brands/carhartt-wip"]) expect(await (await page.request.get(path)).text()).toContain(file);
 

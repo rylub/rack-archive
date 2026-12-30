@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { deleteList, moveListItem, setListItem, updateList } from "@/app/actions";
 import { cn } from "@/lib/utils";
 
-const linkCls = "text-xs font-medium text-foreground/50 transition-colors hover:text-foreground";
+const linkCls = "text-xs font-medium text-foreground/65 transition-colors hover:text-foreground";
 
 /** Rename, re-describe or delete a list. Owner only. */
 export function ListHeaderTools({ id, title, note }: { id: string; title: string; note: string | null }) {
@@ -54,7 +54,7 @@ export function ListHeaderTools({ id, title, note }: { id: string; title: string
           rows={3}
           placeholder="A line on what ties them together"
           aria-label="List note"
-          className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground/50"
+          className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground/50"
         />
         <div className="flex gap-6">
           <button type="button" onClick={save} disabled={pending || !draftTitle.trim()} className={cn(linkCls, "text-foreground")}>
@@ -109,7 +109,7 @@ export function ListItemTools({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const btn = "flex h-8 w-8 items-center justify-center text-foreground/45 transition-colors hover:text-foreground disabled:opacity-25";
+  const btn = "flex h-8 w-8 items-center justify-center text-foreground/65 transition-colors hover:text-foreground disabled:opacity-25";
 
   function run(task: () => Promise<{ ok: boolean }>) {
     startTransition(async () => {

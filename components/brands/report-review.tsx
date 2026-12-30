@@ -20,14 +20,14 @@ export function ReportReview({ ratingId }: { ratingId: string }) {
     });
   }
 
-  if (done) return <span className="text-[11px] text-foreground/45">{done}</span>;
+  if (done) return <span className="text-[11px] text-foreground/65">{done}</span>;
   return (
     <span className="relative">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1 text-[11px] text-foreground/40 hover:text-foreground"
+        className="inline-flex items-center gap-1 text-[11px] text-foreground/65 hover:text-foreground"
       >
         <Flag className="h-3 w-3" aria-hidden /> Report
       </button>

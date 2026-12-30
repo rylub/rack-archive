@@ -20,7 +20,7 @@ test("a photo stays private until approved, then shows for everyone", async ({ p
   await signIn(page, owner);
   // Even on a new member's very first page, the brand's pieces offer a photo button.
   await page.goto("/brands/wrangler");
-  await expect(page.getByRole("button", { name: `Add a photo of your ${piece.name}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Add photo of your ${piece.name}` })).toBeVisible();
   await page.goto(url);
   const file = page.getByLabel(`Photo of your ${piece.name}`);
   await expect(file).toBeAttached();

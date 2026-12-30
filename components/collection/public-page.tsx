@@ -5,7 +5,7 @@ import Link from "next/link";
 import { setPrivate, updateBio } from "@/app/actions";
 
 const MAX = 160;
-const linkCls = "text-xs font-medium text-foreground/50 transition-colors hover:text-foreground";
+const linkCls = "text-xs font-medium text-foreground/65 transition-colors hover:text-foreground";
 
 /** Link to the member's public page, with an editable one-line bio. */
 export function PublicPage({
@@ -60,10 +60,10 @@ export function PublicPage({
             onKeyDown={(e) => e.key === "Enter" && save()}
             autoFocus
             placeholder="A line about your taste, e.g. Japanese denim and too many chore coats."
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground/50 sm:w-[28rem]"
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground/50 sm:w-[28rem]"
           />
           <div className="mt-2 flex items-center gap-4">
-            <span className="text-xs tabular-nums text-foreground/40">
+            <span className="text-xs tabular-nums text-foreground/65">
               {draft.length}/{MAX}
             </span>
             <button
@@ -82,9 +82,9 @@ export function PublicPage({
           </div>
         </div>
       ) : (
-        bio && <p className="text-sm text-foreground/65">{bio}</p>
+        bio && <p className="text-sm text-foreground/70">{bio}</p>
       )}
-      {error && <p className="mt-2 text-xs text-foreground/55">{error}</p>}
+      {error && <p className="mt-2 text-xs text-foreground/70">{error}</p>}
       {!editing && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link href={`/members/${username}`} className={linkCls}>
@@ -99,7 +99,7 @@ export function PublicPage({
         </div>
       )}
       {!editing && isPrivate && (
-        <p className="mt-1.5 text-xs text-foreground/45">
+        <p className="mt-1.5 text-xs text-foreground/65">
           Your profile is private: only you can see your page, and your activity stays out of others&apos; feeds.
         </p>
       )}

@@ -28,12 +28,12 @@ async function Rankings({ params }: { params: PageProps<"/members/[username]/ran
   return (
     <>
       <header className="mx-auto max-w-7xl px-4 pb-4 pt-8 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/50">Rankings</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/65">Rankings</p>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-3xl font-semibold tracking-tight">{m.name}&apos;s brand rankings</h1>
           <ShareButton title={`${m.name}'s brand rankings — Rack Archive`} />
         </div>
-        <p className="mt-1 text-sm text-foreground/55">
+        <p className="mt-1 text-sm text-foreground/70">
           Brands ranked against each other within their kind. Scores are relative to this member&apos;s own picks.{" "}
           <Link href={`/members/${m.username}`} className="font-medium text-foreground hover:underline">
             Full profile
@@ -42,7 +42,7 @@ async function Rankings({ params }: { params: PageProps<"/members/[username]/ran
       </header>
       <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
         {m.verdicts.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border px-6 py-12 text-center text-sm text-foreground/55">
+          <p className="rounded-lg border border-dashed border-border px-6 py-12 text-center text-sm text-foreground/70">
             {m.name} hasn&apos;t ranked any brands yet.
           </p>
         ) : (

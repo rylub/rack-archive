@@ -11,7 +11,7 @@ async function Redirect(): Promise<null> {
 // Shortcut from your collection to your own Year in review.
 export default function MyYear() {
   return (
-    <Suspense fallback={<p className="p-8 text-sm text-foreground/55">Opening your year…</p>}>
+    <Suspense fallback={<p className="p-8 text-sm text-foreground/70">Opening your year…</p>}>
       <Redirect />
     </Suspense>
   );

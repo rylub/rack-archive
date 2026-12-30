@@ -16,7 +16,7 @@ async function You() {
     <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 md:pt-8">
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <h1 className="text-xl font-semibold tracking-tight">Welcome back, {stats.name}</h1>
-        <Link href="/collection" className="text-xs font-medium text-foreground/55 hover:text-foreground">
+        <Link href="/collection" className="text-xs font-medium text-foreground/70 hover:text-foreground">
           Your collection
         </Link>
       </div>
@@ -40,7 +40,7 @@ async function Friends() {
   return (
     <Section title="From friends" href="/feed" more="Feed">
       {feed.items.length === 0 ? (
-        <p className="text-sm text-foreground/55">
+        <p className="text-sm text-foreground/70">
           {feed.followingCount === 0
             ? "Follow members whose taste you trust and their ratings will show up here."
             : "Nothing new from the members you follow."}{" "}

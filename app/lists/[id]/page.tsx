@@ -34,7 +34,7 @@ async function ListContent({ params }: { params: PageProps<"/lists/[id]">["param
     <>
       <header className="mx-auto max-w-4xl px-4 pb-4 pt-4 sm:px-6">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{list.title}</h1>
-        <p className="mt-1 text-sm text-foreground/55">
+        <p className="mt-1 text-sm text-foreground/70">
           By{" "}
           <Link href={`/members/${list.owner.username}`} className="font-medium text-foreground hover:underline">
             {list.owner.name}
@@ -50,7 +50,7 @@ async function ListContent({ params }: { params: PageProps<"/lists/[id]">["param
 
       <section className="mx-auto max-w-4xl px-4 pb-8 sm:px-6">
         {list.items.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-foreground/50">
+          <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-foreground/65">
             {owner ? (
               <>
                 Nothing here yet. Open any brand and choose &ldquo;Add to a list&rdquo;.{" "}
@@ -66,12 +66,12 @@ async function ListContent({ params }: { params: PageProps<"/lists/[id]">["param
           <ol className="divide-y divide-border rounded-lg border border-border bg-surface">
             {list.items.map((b, i) => (
               <li key={b.id} className="flex items-center gap-3 px-4 py-2.5 sm:gap-4">
-                <span className="w-6 shrink-0 text-sm font-semibold tabular-nums text-foreground/40">{i + 1}</span>
+                <span className="w-6 shrink-0 text-sm font-semibold tabular-nums text-foreground/65">{i + 1}</span>
                 <Link href={`/brands/${b.slug}`} className="group flex min-w-0 flex-1 items-center gap-3">
                   <Plate name={b.name} size="xs" className="aspect-[2/3] w-10 shrink-0 rounded ring-1 ring-border [&>span]:!text-sm" />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium group-hover:underline">{b.name}</span>
-                    <span className="block truncate text-xs text-foreground/50">{[b.category, b.origin].filter(Boolean).join(" · ")}</span>
+                    <span className="block truncate text-xs text-foreground/65">{[b.category, b.origin].filter(Boolean).join(" · ")}</span>
                   </span>
                 </Link>
                 {owner ? (
@@ -102,7 +102,7 @@ export default function ListPage({ params }: PageProps<"/lists/[id]">) {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <div className="mx-auto max-w-4xl px-4 pt-4 sm:px-6">
-        <Link href="/lists" className="text-xs font-medium text-foreground/50 transition-colors hover:text-foreground">
+        <Link href="/lists" className="text-xs font-medium text-foreground/65 transition-colors hover:text-foreground">
           ← All lists
         </Link>
       </div>

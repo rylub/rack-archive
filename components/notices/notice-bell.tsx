@@ -34,7 +34,7 @@ export function NoticeBell({ pathname }: { pathname: string }) {
       aria-label={count ? `Notices, ${count} unread` : "Notices"}
       className={cn(
         "relative flex items-center transition-colors hover:text-foreground",
-        active ? "text-foreground" : "text-foreground/50"
+        active ? "text-foreground" : "text-foreground/65"
       )}
     >
       <Bell className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />

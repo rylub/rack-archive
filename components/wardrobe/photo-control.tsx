@@ -48,7 +48,7 @@ export function PhotoControl({
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/55">
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/70">
       <PhotoInput ref={input} name={name} onFile={upload} />
       <button
         type="button"
@@ -64,7 +64,7 @@ export function PhotoControl({
           Remove photo
         </button>
       )}
-      {photo?.waiting && <span className={cn("text-foreground/45", big && "w-full")}>Only you can see this photo until it&apos;s approved.</span>}
+      {photo?.waiting && <span className={cn("text-foreground/65", big && "w-full")}>Only you can see this photo until it&apos;s approved.</span>}
       {error && (
         <span role="alert" className="w-full text-red-700 dark:text-red-400">
           {error}

@@ -6,7 +6,7 @@ import { resolveReport } from "@/app/actions";
 export function Resolve({ kind, id, options }: { kind: "fact" | "review"; id: string; options: { outcome: "accept" | "dismiss" | "remove"; label: string }[] }) {
   const [done, setDone] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  if (done) return <span className="text-xs text-foreground/50">{done}</span>;
+  if (done) return <span className="text-xs text-foreground/65">{done}</span>;
   return (
     <span className="flex gap-2">
       {options.map((o) => (

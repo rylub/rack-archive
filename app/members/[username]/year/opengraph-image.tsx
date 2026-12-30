@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getMemberYear } from "@/lib/data/queries";
 import { ogCard, ogContentType, ogSize } from "@/lib/og";
 
@@ -6,6 +7,7 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export default async function Image({ params }: { params: Promise<{ username: string }> }) {
+  await connection();
   const year = new Date().getUTCFullYear();
   const data = await getMemberYear(decodeURIComponent((await params).username), year);
   if (!data || data.isPrivate) return ogCard({ eyebrow: "Year in review", title: "Rack Archive" });

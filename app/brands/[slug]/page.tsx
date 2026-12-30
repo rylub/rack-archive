@@ -125,7 +125,7 @@ export default function BrandPage({ params }: PageProps<"/brands/[slug]">) {
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
         <Link
           href="/brands"
-          className="group inline-flex items-center gap-1.5 text-xs font-medium text-foreground/50 transition-colors hover:text-foreground"
+          className="group inline-flex items-center gap-1.5 text-xs font-medium text-foreground/65 transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
           Brands

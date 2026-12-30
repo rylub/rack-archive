@@ -20,11 +20,18 @@ export function CardPhotoButton({ pieceId, name, onDone }: { pieceId: string; na
         type="button"
         disabled={pending}
         onClick={() => input.current?.click()}
-        aria-label={`Add a photo of your ${name}`}
         className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded-md border border-border bg-background/90 px-2 py-1 text-[11px] font-medium text-foreground/75 hover:text-foreground disabled:opacity-60"
       >
         <Camera className="h-3 w-3" aria-hidden />
-        {pending ? "Saving…" : sent ? "Sent for approval" : "Add photo"}
+        {pending ? (
+          "Saving…"
+        ) : sent ? (
+          "Sent for approval"
+        ) : (
+          <span>
+            Add photo<span className="sr-only"> of your {name}</span>
+          </span>
+        )}
       </button>
       {error && (
         <span role="alert" className="absolute inset-x-1.5 top-1.5 rounded bg-background/95 px-2 py-1 text-[11px] text-red-700 dark:text-red-400">

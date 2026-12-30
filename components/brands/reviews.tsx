@@ -10,12 +10,12 @@ export function Reviews({ brandName, reviews }: { brandName: string; reviews: Re
   return (
     <Section title={`Reviews${reviews.length ? ` · ${reviews.length}` : ""}`}>
       {reviews.length === 0 ? (
-        <p className="text-sm text-foreground/50">No one has reviewed {brandName} yet. Rate it above and add a few words.</p>
+        <p className="text-sm text-foreground/65">No one has reviewed {brandName} yet. Rate it above and add a few words.</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {reviews.map((r) => (
             <li key={r.id} className="rounded-lg border border-border bg-surface p-4">
-              <div className="flex items-center justify-between gap-3 text-xs text-foreground/55">
+              <div className="flex items-center justify-between gap-3 text-xs text-foreground/70">
                 <span className="flex items-center gap-2">
                   {r.authorUsername ? (
                     <Link href={`/members/${r.authorUsername}`} className="font-semibold text-foreground hover:underline">

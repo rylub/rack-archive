@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: PageProps<"/pieces/[id]">): P
 /** Three bars: how many owners say it runs small, true or large. */
 function FitBars({ fit }: { fit: FitReport }) {
   const total = fit.fit.small + fit.fit.tts + fit.fit.large;
-  if (total === 0) return <p className="text-sm text-foreground/50">No fit reports yet. Own it? Rate it from your collection.</p>;
+  if (total === 0) return <p className="text-sm text-foreground/65">No fit reports yet. Own it? Rate it from your collection.</p>;
   const rows: [string, number][] = [
     [FIT_LABELS.RUNS_SMALL, fit.fit.small],
     [FIT_LABELS.TRUE_TO_SIZE, fit.fit.tts],
@@ -58,7 +58,7 @@ function FitBars({ fit }: { fit: FitReport }) {
           <dd className="h-2 overflow-hidden rounded-full bg-foreground/10">
             <span className="block h-full rounded-full bg-foreground/75" style={{ width: `${(n / total) * 100}%` }} />
           </dd>
-          <dd className="text-right text-xs tabular-nums text-foreground/55">{Math.round((n / total) * 100)}%</dd>
+          <dd className="text-right text-xs tabular-nums text-foreground/70">{Math.round((n / total) * 100)}%</dd>
         </div>
       ))}
     </dl>
@@ -132,7 +132,7 @@ function MoreGrid({ pieces }: { pieces: CataloguePiece[] }) {
           <Link href={`/pieces/${p.id}`} className="block rounded-lg border border-border bg-surface p-2.5 transition-colors hover:border-foreground/30">
             <PieceImage photo={p.photo} name={p.name} sizes="(min-width: 640px) 300px, 50vw" className="aspect-[4/3] w-full rounded-md" />
             <p className="mt-2 truncate text-sm font-medium">{p.name}</p>
-            <p className="text-xs text-foreground/50">{p.owners} own · {p.wanters} want</p>
+            <p className="text-xs text-foreground/65">{p.owners} own · {p.wanters} want</p>
           </Link>
         </li>
       ))}
@@ -175,17 +175,17 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
           </div>
         </div>
         <div className="min-w-0">
-          <Link href={`/brands/${piece.brand.slug}`} className="text-sm font-medium text-foreground/60 hover:text-foreground hover:underline">
+          <Link href={`/brands/${piece.brand.slug}`} className="text-sm font-medium text-foreground/70 hover:text-foreground hover:underline">
             {piece.brand.name}
           </Link>
           <h1 className="mt-0.5 text-3xl font-semibold tracking-tight">{piece.name}</h1>
-          <p className="mt-1 text-sm text-foreground/55">
+          <p className="mt-1 text-sm text-foreground/70">
             {[piece.category, piece.signature ? "Signature piece" : "Added by a member"].filter(Boolean).join(" · ")}
           </p>
           {piece.rating !== null && (
             <p className="mt-3 flex items-center gap-1.5 text-lg font-semibold">
               <Star className="h-4 w-4 fill-current" aria-hidden /> {piece.rating.toFixed(1)}
-              <span className="text-xs font-normal text-foreground/50">from {piece.fit.reports} {piece.fit.reports === 1 ? "owner" : "owners"}</span>
+              <span className="text-xs font-normal text-foreground/65">from {piece.fit.reports} {piece.fit.reports === 1 ? "owner" : "owners"}</span>
             </p>
           )}
           <div className="mt-4">
@@ -218,7 +218,7 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
                 <a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${x.by}'s photo`}>
                   <PieceImage photo={x.url} name={`${piece.name}, photo by ${x.by}`} sizes="(min-width: 1024px) 200px, 50vw" className="aspect-[4/5] w-full rounded-md ring-1 ring-border" />
                 </a>
-                <Link href={`/members/${x.username}`} className="mt-1 block truncate text-xs text-foreground/55 hover:underline">
+                <Link href={`/members/${x.username}`} className="mt-1 block truncate text-xs text-foreground/70 hover:underline">
                   {x.by}
                 </Link>
               </li>
@@ -231,16 +231,16 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
         <div className="grid gap-6 md:grid-cols-2">
           <div>
             <FitBars fit={piece.fit} />
-            <p className="mt-3 text-sm text-foreground/65">{fitSummary(piece.fit) ?? "Owners haven't reported on fit or quality yet."}</p>
+            <p className="mt-3 text-sm text-foreground/70">{fitSummary(piece.fit) ?? "Owners haven't reported on fit or quality yet."}</p>
           </div>
           <div>
             {piece.sizes.length === 0 ? (
-              <p className="text-sm text-foreground/50">No sizes reported yet. Own it? Add your size from your collection.</p>
+              <p className="text-sm text-foreground/65">No sizes reported yet. Own it? Add your size from your collection.</p>
             ) : (
               <>
                 <p className="text-sm">
                   Most owners have <span className="font-semibold">{piece.sizes[0].size}</span>
-                  <span className="text-foreground/50">
+                  <span className="text-foreground/65">
                     {" "}
                     ({piece.sizes[0].n} of {piece.sizes.reduce((s, x) => s + x.n, 0)})
                   </span>
@@ -248,7 +248,7 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {piece.sizes.map((x) => (
                     <li key={x.size} className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs">
-                      {x.size} <span className="text-foreground/45">· {x.n}</span>
+                      {x.size} <span className="text-foreground/65">· {x.n}</span>
                     </li>
                   ))}
                 </ul>
@@ -260,12 +260,12 @@ async function PieceContent({ params }: { params: PageProps<"/pieces/[id]">["par
 
       <Section title={`Owner reviews${piece.reviews.length ? ` · ${piece.reviews.length}` : ""}`}>
         {piece.reviews.length === 0 ? (
-          <p className="text-sm text-foreground/50">No written reviews yet.</p>
+          <p className="text-sm text-foreground/65">No written reviews yet.</p>
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {piece.reviews.map((r) => (
               <li key={r.id} className="rounded-lg border border-border bg-surface p-4">
-                <div className="flex items-center justify-between gap-3 text-xs text-foreground/55">
+                <div className="flex items-center justify-between gap-3 text-xs text-foreground/70">
                   <span className="flex items-center gap-2">
                     {r.authorUsername ? (
                       <Link href={`/members/${r.authorUsername}`} className="font-semibold text-foreground hover:underline">
@@ -301,7 +301,7 @@ export default function PiecePage({ params }: PageProps<"/pieces/[id]">) {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-        <Link href="/brands" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/50 hover:text-foreground">
+        <Link href="/brands" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/65 hover:text-foreground">
           <ArrowLeft className="h-3 w-3" /> Brands
         </Link>
       </div>

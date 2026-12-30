@@ -12,8 +12,8 @@ export function FootprintCard({ footprint }: { footprint: Footprint }) {
   return (
     <div className="mb-4 rounded-lg border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">Wardrobe footprint</p>
-        <span className="rounded-sm border border-border px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-foreground/50">Estimate</span>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/65">Wardrobe footprint</p>
+        <span className="rounded-sm border border-border px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-foreground/65">Estimate</span>
       </div>
       <p className="mt-2 text-sm font-medium leading-snug">{footprint.headline}</p>
       {total > 0 && (
@@ -23,7 +23,7 @@ export function FootprintCard({ footprint }: { footprint: Footprint }) {
               <span key={b.key} className={b.cls} style={{ width: `${(footprint.bands[b.key] / total) * 100}%` }} />
             ))}
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/55">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/70">
             {BAND.map((b) => (
               <li key={b.key} className="flex items-center gap-1.5">
                 <span className={`h-2 w-2 rounded-full ${b.cls}`} aria-hidden />
@@ -33,7 +33,7 @@ export function FootprintCard({ footprint }: { footprint: Footprint }) {
           </ul>
         </>
       )}
-      <p className="mt-3 text-[11px] text-foreground/40">
+      <p className="mt-3 text-[11px] text-foreground/65">
         Based on each brand&apos;s Rack Archive estimate, not on the piece itself. Estimates aren&apos;t audits.
       </p>
     </div>

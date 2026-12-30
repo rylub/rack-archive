@@ -21,7 +21,7 @@ export default function PhotoCredits() {
             <Link href={`/pieces/${id}`} className="underline underline-offset-2">
               View piece
             </Link>
-            <PhotoCredit photo={photo} className="!mt-0.5 text-xs text-foreground/60" />
+            <PhotoCredit photo={photo} className="!mt-0.5 text-xs text-foreground/70" />
           </li>
         ))}
       </ul>

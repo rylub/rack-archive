@@ -43,7 +43,7 @@ function FolderCard({ folder }: { folder: Folder }) {
         ))}
       </div>
       <p className="mt-3 text-sm font-semibold">{folder.kind}</p>
-      <p className="text-xs text-foreground/50">
+      <p className="text-xs text-foreground/65">
         {folder.brands.length} {folder.brands.length === 1 ? "brand" : "brands"}
       </p>
     </Link>
@@ -86,7 +86,7 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
         <section className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="rounded-lg border border-dashed border-border px-6 py-14 text-center">
             <p className="text-base font-medium">Nothing here yet</p>
-            <p className="mt-1 text-sm text-foreground/55">Like the brands you wear and they&apos;ll be sorted into folders here.</p>
+            <p className="mt-1 text-sm text-foreground/70">Like the brands you wear and they&apos;ll be sorted into folders here.</p>
             <Link href="/onboarding" className={`${primaryBtn} mt-5`}>
               Pick your brands
             </Link>
@@ -100,7 +100,7 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
     return (
       <>
         <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-          <Link href="/collection" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/50 hover:text-foreground">
+          <Link href="/collection" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/65 hover:text-foreground">
             <ArrowLeft className="h-3 w-3" /> Your collection
           </Link>
         </div>
@@ -109,7 +109,7 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
           title={open.kind}
           subtitle={`${open.brands.length} liked ${open.brands.length === 1 ? "brand" : "brands"}`}
         >
-          <Link href={`/brands?category=${encodeURIComponent(open.kind)}`} className="text-xs font-medium text-foreground/55 hover:text-foreground">
+          <Link href={`/brands?category=${encodeURIComponent(open.kind)}`} className="text-xs font-medium text-foreground/70 hover:text-foreground">
             Find more {open.kind.toLowerCase()}
           </Link>
         </PageHeader>
@@ -141,7 +141,7 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
 
       <Section title={`Folders · ${folders.length}`} href="/brands" more="Like more">
         {folders.length === 0 ? (
-          <p className="text-sm text-foreground/50">Like a brand from its page and it lands in a folder for its kind.</p>
+          <p className="text-sm text-foreground/65">Like a brand from its page and it lands in a folder for its kind.</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {folders.map((f) => (
@@ -165,7 +165,7 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
       )}
       <Section id="ratings" title={`Your rankings · ${ratings.length}`} href={ratings.length > 0 ? `/members/${user.username}/rankings` : undefined} more="Share">
         {ratings.length === 0 ? (
-          <p className="text-sm text-foreground/50">
+          <p className="text-sm text-foreground/65">
             You haven&apos;t ranked anything yet. Open a brand and tap <span className="font-medium text-foreground">Rank it</span> to compare it with others in the same kind, or{" "}
             <Link href="/rank/import" className="font-medium text-foreground underline-offset-4 hover:underline">
               paste a list
@@ -190,7 +190,7 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
               ]}
             />
             {stats.unworn.length > 0 && stats.wears > 0 && (
-              <p className="mt-2 text-xs text-foreground/50">
+              <p className="mt-2 text-xs text-foreground/65">
                 Never logged as worn: {stats.unworn.slice(0, 5).map((p) => p.name).join(", ")}
                 {stats.unworn.length > 5 && ` and ${stats.unworn.length - 5} more`}. Wear them, or pass them on.
               </p>
@@ -198,16 +198,16 @@ async function Collection({ searchParams }: { searchParams: PageProps<"/collecti
           </div>
         )}
         {wardrobe.length === 0 ? (
-          <p className="text-sm text-foreground/50">Open a brand and mark the pieces you own or want.</p>
+          <p className="text-sm text-foreground/65">Open a brand and mark the pieces you own or want.</p>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
-              <p className="mb-2 text-xs font-semibold text-foreground/60">Owned</p>
-              {owned.length ? <WardrobePanel pieces={owned} /> : <p className="text-sm text-foreground/50">None yet.</p>}
+              <p className="mb-2 text-xs font-semibold text-foreground/70">Owned</p>
+              {owned.length ? <WardrobePanel pieces={owned} /> : <p className="text-sm text-foreground/65">None yet.</p>}
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold text-foreground/60">Want</p>
-              {wanted.length ? <WardrobePanel pieces={wanted} /> : <p className="text-sm text-foreground/50">None yet.</p>}
+              <p className="mb-2 text-xs font-semibold text-foreground/70">Want</p>
+              {wanted.length ? <WardrobePanel pieces={wanted} /> : <p className="text-sm text-foreground/65">None yet.</p>}
             </div>
           </div>
         )}
@@ -247,7 +247,7 @@ async function YourLists() {
               <li key={l.id}>
                 <Link href={`/lists/${l.id}`} className="flex items-center justify-between gap-4 px-4 py-2.5 hover:bg-foreground/[0.03]">
                   <span className="min-w-0 truncate text-sm font-medium">{l.title}</span>
-                  <span className="shrink-0 text-xs text-foreground/45">
+                  <span className="shrink-0 text-xs text-foreground/65">
                     {l.count} {l.count === 1 ? "brand" : "brands"}
                   </span>
                 </Link>
@@ -255,10 +255,10 @@ async function YourLists() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-foreground/50">Group brands around an idea, in the order you&apos;d rank them.</p>
+          <p className="text-sm text-foreground/65">Group brands around an idea, in the order you&apos;d rank them.</p>
         )}
         <div className="rounded-lg border border-border bg-surface p-4">
-          <p className="mb-3 text-xs font-semibold text-foreground/60">New list</p>
+          <p className="mb-3 text-xs font-semibold text-foreground/70">New list</p>
           <NewList />
         </div>
       </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="mt-10 border-t border-border">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-foreground/50 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-foreground/65 sm:px-6">
         <Link href="/" className="font-serif text-base font-semibold tracking-tight text-foreground">
           Rack Archive
         </Link>

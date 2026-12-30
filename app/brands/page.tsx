@@ -62,25 +62,25 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/brands">[
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="shelf -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           <Chip href={hrefWith(current, { category: undefined })} active={!category}>
-            All <span className="opacity-50">{all.length}</span>
+            All <span className="font-normal">{all.length}</span>
           </Chip>
           {kinds.map((c) => (
             <Chip key={c} href={hrefWith(current, { category: c })} active={category === c}>
-              {c} <span className="opacity-50">{counts.get(c)}</span>
+              {c} <span className="font-normal">{counts.get(c)}</span>
             </Chip>
           ))}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="text-foreground/45">Sort</span>
+            <span className="text-foreground/65">Sort</span>
             {(Object.keys(SORTS) as SortKey[]).map((k) => (
               <Link
                 key={k}
                 href={hrefWith(current, { sort: k === "popular" ? undefined : k })}
                 className={cn(
                   "font-medium transition-colors",
-                  sort === k ? "text-foreground underline decoration-2 underline-offset-[6px]" : "text-foreground/50 hover:text-foreground",
+                  sort === k ? "text-foreground underline decoration-2 underline-offset-[6px]" : "text-foreground/65 hover:text-foreground",
                 )}
               >
                 {SORTS[k].label}
@@ -91,20 +91,20 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/brands">[
             {category !== "Fast fashion" && (
               <Link
                 href={hrefWith(current, { nofast: noFast ? undefined : "1" })}
-                aria-pressed={noFast}
-                className={cn("font-medium", noFast ? "text-foreground" : "text-foreground/50 hover:text-foreground")}
+                aria-current={noFast ? "true" : undefined}
+                className={cn("font-medium", noFast ? "text-foreground" : "text-foreground/65 hover:text-foreground")}
               >
                 {noFast ? "✓ " : ""}Hide fast fashion
               </Link>
             )}
-            <span className="tabular-nums text-foreground/45">
+            <span className="tabular-nums text-foreground/65">
               {brands.length} {brands.length === 1 ? "brand" : "brands"}
             </span>
           </div>
         </div>
 
         {tag && (
-          <p className="mt-3 text-sm text-foreground/60">
+          <p className="mt-3 text-sm text-foreground/70">
             Tagged <span className="font-medium text-foreground">{tag}</span> ·{" "}
             <Link href={hrefWith(current, { tag: undefined })} className="underline underline-offset-4">
               clear
@@ -115,7 +115,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/brands">[
 
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {brands.length === 0 ? (
-          <p className="py-16 text-center text-sm text-foreground/50">No brands match those filters.</p>
+          <p className="py-16 text-center text-sm text-foreground/65">No brands match those filters.</p>
         ) : (
           <div className={posterGrid}>
             {brands.map((b) => (

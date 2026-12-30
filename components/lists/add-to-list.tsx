@@ -6,7 +6,7 @@ import { createList, setListItem } from "@/app/actions";
 import type { ViewerList } from "@/lib/data/viewer";
 import { cn } from "@/lib/utils";
 
-const linkCls = "text-xs font-medium text-foreground/50 transition-colors hover:text-foreground";
+const linkCls = "text-xs font-medium text-foreground/65 transition-colors hover:text-foreground";
 
 /** "Add to a list" on a brand page: tick existing lists, or start a new one with this house. */
 export function AddToList({ slug, name, initial }: { slug: string; name: string; initial: ViewerList[] }) {
@@ -58,7 +58,7 @@ export function AddToList({ slug, name, initial }: { slug: string; name: string;
         className="flex w-full items-baseline justify-between text-left"
       >
         <span className="text-sm font-medium">Add to a list</span>
-        <span className="text-xs text-foreground/50">
+        <span className="text-xs text-foreground/65">
           {inCount > 0 ? `In ${inCount} of your lists` : open ? "Close" : "Open"}
         </span>
       </button>
@@ -71,7 +71,7 @@ export function AddToList({ slug, name, initial }: { slug: string; name: string;
                 <li key={l.id} className="flex items-center justify-between gap-4 border-b border-border py-2">
                   <Link href={`/lists/${l.id}`} className="min-w-0 truncate text-sm hover:opacity-60">
                     {l.title}
-                    <span className="ml-2 text-xs text-foreground/45">{l.count}</span>
+                    <span className="ml-2 text-xs text-foreground/65">{l.count}</span>
                   </Link>
                   <button
                     type="button"
@@ -100,7 +100,7 @@ export function AddToList({ slug, name, initial }: { slug: string; name: string;
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={80}
                 placeholder={lists.length ? "Or begin a new list…" : "Name your first list…"}
-                className="w-full border-b border-foreground/30 bg-transparent py-1.5 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground"
+                className="w-full border-b border-foreground/30 bg-transparent py-1.5 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground"
               />
             </label>
             <button type="submit" disabled={pending || !title.trim()} className={cn(linkCls, "pb-2 disabled:opacity-40")}>

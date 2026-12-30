@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { getMemberYear } from "@/lib/data/queries";
 import { getFollowState } from "@/lib/data/viewer";
 import { Navbar } from "@/components/layout/navbar";
@@ -18,6 +19,7 @@ function yearOf(v: string | string[] | undefined) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/members/[username]/year">): Promise<Metadata> {
+  await connection(); // the date below has to be today's, not the build's
   const data = await getMemberYear(decodeURIComponent((await params).username), new Date().getUTCFullYear());
   if (!data || data.isPrivate) return { title: "Year in review — Rack Archive", robots: { index: false } };
   return {
@@ -27,6 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/members/[username
 }
 
 async function Year({ params, searchParams }: { params: PageProps<"/members/[username]/year">["params"]; searchParams: PageProps<"/members/[username]/year">["searchParams"] }) {
+  await connection();
   const [{ username }, sp] = await Promise.all([params, searchParams]);
   const year = yearOf(sp.year);
   const data = await getMemberYear(decodeURIComponent(username), year);
@@ -38,7 +41,7 @@ async function Year({ params, searchParams }: { params: PageProps<"/members/[use
   return (
     <>
       <header className="mx-auto max-w-7xl px-4 pb-2 pt-8 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/50">Year in review</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/65">Year in review</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">
           <Link href={`/members/${data.username}`} className="hover:underline">
             {data.name}
@@ -48,7 +51,7 @@ async function Year({ params, searchParams }: { params: PageProps<"/members/[use
         <div className="mt-3 flex items-center gap-4 text-xs">
           {!data.isPrivate && <ShareButton title={`${data.name}'s ${year} in clothes`} />}
           {year > 2024 && (
-            <Link href={`?year=${year - 1}`} className="font-medium text-foreground/50 hover:text-foreground">
+            <Link href={`?year=${year - 1}`} className="font-medium text-foreground/65 hover:text-foreground">
               ← {year - 1}
             </Link>
           )}
@@ -56,7 +59,7 @@ async function Year({ params, searchParams }: { params: PageProps<"/members/[use
       </header>
 
       {empty ? (
-        <p className="mx-auto max-w-7xl px-4 py-8 text-sm text-foreground/55 sm:px-6">
+        <p className="mx-auto max-w-7xl px-4 py-8 text-sm text-foreground/70 sm:px-6">
           Nothing logged in {year} yet. Mark the pieces you own and tap &ldquo;Wore it today&rdquo;: it adds up fast.
         </p>
       ) : (
@@ -73,20 +76,20 @@ async function Year({ params, searchParams }: { params: PageProps<"/members/[use
             <ul className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
               {s.topKind && (
                 <li className="rounded-lg border border-border bg-surface p-4">
-                  <p className="text-xs text-foreground/50">Your kind</p>
+                  <p className="text-xs text-foreground/65">Your kind</p>
                   <p className="mt-1 text-lg font-semibold">{s.topKind}</p>
                 </li>
               )}
               {s.favourite && (
                 <li className="rounded-lg border border-border bg-surface p-4">
-                  <p className="text-xs text-foreground/50">Top ranked</p>
+                  <p className="text-xs text-foreground/65">Top ranked</p>
                   <p className="mt-1 text-lg font-semibold">{s.favourite}</p>
-                  {s.avgRating !== null && <p className="text-xs text-foreground/50">Average score {s.avgRating.toFixed(1)}</p>}
+                  {s.avgRating !== null && <p className="text-xs text-foreground/65">Average score {s.avgRating.toFixed(1)}</p>}
                 </li>
               )}
               {s.busiestMonth !== null && (
                 <li className="rounded-lg border border-border bg-surface p-4">
-                  <p className="text-xs text-foreground/50">Most logged month</p>
+                  <p className="text-xs text-foreground/65">Most logged month</p>
                   <p className="mt-1 text-lg font-semibold">{MONTHS[s.busiestMonth]}</p>
                 </li>
               )}
@@ -98,11 +101,11 @@ async function Year({ params, searchParams }: { params: PageProps<"/members/[use
               <ol className="divide-y divide-border rounded-lg border border-border bg-surface">
                 {s.topPieces.map((p, i) => (
                   <li key={p.pieceId} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <span className="w-5 font-semibold tabular-nums text-foreground/40">{i + 1}</span>
+                    <span className="w-5 font-semibold tabular-nums text-foreground/65">{i + 1}</span>
                     <Link href={`/pieces/${p.pieceId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
-                      {p.piece} <span className="font-normal text-foreground/50">· {p.brand}</span>
+                      {p.piece} <span className="font-normal text-foreground/65">· {p.brand}</span>
                     </Link>
-                    <span className="text-xs tabular-nums text-foreground/55">{p.wears} {p.wears === 1 ? "wear" : "wears"}</span>
+                    <span className="text-xs tabular-nums text-foreground/70">{p.wears} {p.wears === 1 ? "wear" : "wears"}</span>
                   </li>
                 ))}
               </ol>

@@ -36,15 +36,15 @@ export function ImportForm() {
           {done.added > 0 ? `${done.added} ${done.added === 1 ? "brand" : "brands"} ranked.` : "Nothing new to rank."}
         </p>
         {done.alreadyRanked.length > 0 && (
-          <p className="mt-2 text-sm text-foreground/60">
+          <p className="mt-2 text-sm text-foreground/70">
             Already ranked, left as they were: {done.alreadyRanked.join(", ")}.
           </p>
         )}
         {done.unmatched.length > 0 && (
           <div className="mt-3 rounded-md border border-border bg-background p-3 text-sm">
             <p className="font-medium">Couldn&apos;t find {done.unmatched.length} in the archive:</p>
-            <p className="mt-1 text-foreground/60">{done.unmatched.join(", ")}</p>
-            <p className="mt-2 text-xs text-foreground/50">Check the spelling against the brand&apos;s name on the Brands page, then import just those again.</p>
+            <p className="mt-1 text-foreground/70">{done.unmatched.join(", ")}</p>
+            <p className="mt-2 text-xs text-foreground/65">Check the spelling against the brand&apos;s name on the Brands page, then import just those again.</p>
           </div>
         )}
         <div className="mt-5 flex flex-wrap gap-3">
@@ -72,7 +72,7 @@ export function ImportForm() {
         placeholder={EXAMPLE}
         className="mt-2 w-full rounded-lg border border-border bg-surface p-3 font-mono text-sm outline-none focus:border-foreground/50"
       />
-      <p className="mt-2 text-xs leading-relaxed text-foreground/55">
+      <p className="mt-2 text-xs leading-relaxed text-foreground/70">
         One brand per line. Numbers and bullets are fine. Add <span className="font-mono">#&nbsp;Fine</span> or{" "}
         <span className="font-mono">#&nbsp;Not for me</span> lines to start a new group; everything above them counts as &ldquo;Loved it&rdquo;.
         Brands you&apos;ve already ranked are left alone. Up to 150 at a time.
@@ -81,7 +81,7 @@ export function ImportForm() {
         <button type="button" onClick={submit} disabled={pending || !text.trim()} className={`${primaryBtn} disabled:opacity-50`}>
           {pending ? "Importing…" : "Import my ranking"}
         </button>
-        <span className="min-h-4 text-xs text-rose-600" aria-live="polite">
+        <span className="min-h-4 text-xs text-red-700 dark:text-red-400" aria-live="polite">
           {error}
         </span>
       </div>

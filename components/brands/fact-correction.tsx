@@ -10,7 +10,7 @@ const FIELDS: { value: FactField; label: string }[] = [
   { value: "other", label: "Something else" },
 ];
 
-const input = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground/50";
+const input = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground/50";
 
 /** "Suggest a correction": members send fixes to brand facts, with a source, for review. */
 export function FactCorrection({ slug, name }: { slug: string; name: string }) {
@@ -38,10 +38,10 @@ export function FactCorrection({ slug, name }: { slug: string; name: string }) {
   if (!open) {
     return (
       <span className="text-xs">
-        <button type="button" onClick={() => setOpen(true)} className="font-medium text-foreground/60 underline-offset-4 hover:text-foreground hover:underline">
+        <button type="button" onClick={() => setOpen(true)} className="font-medium text-foreground/70 underline-offset-4 hover:text-foreground hover:underline">
           Suggest a correction
         </button>
-        {msg && <span className="ml-2 text-foreground/55">{msg}</span>}
+        {msg && <span className="ml-2 text-foreground/70">{msg}</span>}
       </span>
     );
   }
@@ -72,7 +72,7 @@ export function FactCorrection({ slug, name }: { slug: string; name: string }) {
         <button type="submit" disabled={pending || text.trim().length < 5} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40">
           {pending ? "Sending…" : "Send"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs font-medium text-foreground/50 hover:text-foreground">
+        <button type="button" onClick={() => setOpen(false)} className="text-xs font-medium text-foreground/65 hover:text-foreground">
           Cancel
         </button>
         {msg && <span className="text-xs text-red-700 dark:text-red-400">{msg}</span>}

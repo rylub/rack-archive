@@ -7,9 +7,9 @@ import { FIT_LABELS, PIECE_TYPES } from "@/lib/data/pieces";
 import type { FitLabel, PieceView } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
-const label = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50";
+const label = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/65";
 const field =
-  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/35 focus:border-foreground/50";
+  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground/65 focus:border-foreground/50";
 
 function Choice<T extends string | boolean>({
   value,
@@ -177,7 +177,7 @@ export function PieceForm({
             />
           </div>
           {!rating && (
-            <p className="text-xs text-foreground/45">
+            <p className="text-xs text-foreground/65">
               Give it an overall rating to share your fit and quality notes with other members.
             </p>
           )}
@@ -188,7 +188,7 @@ export function PieceForm({
         <button
           type="button"
           onClick={onCancel}
-          className="text-xs font-medium text-foreground/50 transition-colors hover:text-foreground"
+          className="text-xs font-medium text-foreground/65 transition-colors hover:text-foreground"
         >
           Cancel
         </button>

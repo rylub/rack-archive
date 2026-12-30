@@ -74,7 +74,7 @@ export function WearControls({
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-foreground/55">
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-foreground/70">
       <button
         type="button"
         onClick={wear}

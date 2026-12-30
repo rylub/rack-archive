@@ -46,11 +46,11 @@ async function NoticeList() {
                   <Link href={`/brands/${d.brandSlug}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-foreground/[0.03]">
                     <span className="w-12 shrink-0 text-center">
                       <span className="block text-sm font-semibold leading-none">{day}</span>
-                      <span className="text-[10px] uppercase tracking-wide text-foreground/45">{month}</span>
+                      <span className="text-[10px] uppercase tracking-wide text-foreground/65">{month}</span>
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{d.name}</span>
-                      <span className="block truncate text-xs text-foreground/50">
+                      <span className="block truncate text-xs text-foreground/65">
                         {d.brandName} · {d.type}
                         {d.region && ` · ${d.region}`}
                       </span>
@@ -65,7 +65,7 @@ async function NoticeList() {
 
       <Section title={unread ? `Notifications · ${unread} new` : "Notifications"}>
         {items.length === 0 ? (
-          <p className="text-sm text-foreground/50">
+          <p className="text-sm text-foreground/65">
             Nothing new. When someone follows you, or reviews a brand you like, it shows up here.
           </p>
         ) : (
@@ -74,7 +74,11 @@ async function NoticeList() {
               <li key={n.id} className={cn("flex gap-3 px-4 py-3", n.unread && "bg-foreground/[0.03]")}>
                 <span className="relative">
                   <Avatar name={n.member.name} />
-                  {n.unread && <span aria-label="New" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-foreground" />}
+                  {n.unread && (
+                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-foreground">
+                      <span className="sr-only">New</span>
+                    </span>
+                  )}
                 </span>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="text-foreground/70">
@@ -90,7 +94,7 @@ async function NoticeList() {
                         , a brand you like
                       </>
                     )}
-                    <span className="ml-1.5 text-xs text-foreground/40">{ago(n.at)}</span>
+                    <span className="ml-1.5 text-xs text-foreground/65">{ago(n.at)}</span>
                   </p>
                   {n.kind === "review" && (
                     <>

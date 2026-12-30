@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /** Links a drop to the page its date comes from. */
 export function DropSource({ drop, className }: { drop: DropView; className?: string }) {
   return (
-    <span className={cn("block text-[11px] text-foreground/55", className)}>
+    <span className={cn("block text-[11px] text-foreground/70", className)}>
       Source:{" "}
       <a
         href={drop.link}

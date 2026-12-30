@@ -16,7 +16,7 @@ async function Suggestions({ title, hideWhenEmpty = false }: { title: string; hi
     if (hideWhenEmpty) return null;
     return (
       <Section title={title}>
-        <p className="text-sm text-foreground/50">No members have written reviews yet. Be the first: rate a brand and add a review.</p>
+        <p className="text-sm text-foreground/65">No members have written reviews yet. Be the first: rate a brand and add a review.</p>
       </Section>
     );
   }
@@ -32,7 +32,7 @@ async function Suggestions({ title, hideWhenEmpty = false }: { title: string; hi
               <Avatar name={m.name} className="h-10 w-10 text-xs" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{m.name}</span>
-                <span className="block truncate text-xs text-foreground/50">
+                <span className="block truncate text-xs text-foreground/65">
                   {m.bio ?? `${m.verdicts} ${m.verdicts === 1 ? "ranking" : "rankings"} · ${m.kept} ${m.kept === 1 ? "like" : "likes"}`}
                 </span>
               </span>
@@ -52,7 +52,7 @@ async function Feed() {
     return (
       <>
         <Section title="From friends">
-          <p className="text-sm text-foreground/60">
+          <p className="text-sm text-foreground/70">
             Follow members whose taste you trust, and what they rate, like and own will show up here.
           </p>
         </Section>
@@ -67,7 +67,7 @@ async function Feed() {
     <>
       <Section title={`From the ${feed.followingCount} ${feed.followingCount === 1 ? "member" : "members"} you follow`}>
         {feed.items.length === 0 ? (
-          <p className="text-sm text-foreground/50">Nothing logged yet.</p>
+          <p className="text-sm text-foreground/65">Nothing logged yet.</p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {feed.items.map((item) => (

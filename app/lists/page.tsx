@@ -16,7 +16,7 @@ async function Lists() {
   const lists = await getPublicLists({ limit: 36 });
   if (lists.length === 0) {
     return (
-      <p className="py-10 text-center text-sm text-foreground/50">
+      <p className="py-10 text-center text-sm text-foreground/65">
         No lists yet. Start one from{" "}
         <Link href="/collection#lists" className="font-medium text-foreground underline underline-offset-4">
           your collection
