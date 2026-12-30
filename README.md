@@ -1,10 +1,32 @@
 # Rack Archive
 
+[![CI](https://github.com/rylub/rack-archive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rylub/rack-archive/actions/workflows/ci.yml)
+
 **[See it live](https://rack-archive.vercel.app)** (portfolio preview)
 
 Letterboxd for clothing. Members like brands, rank them against each other, log the pieces they own, record when they wear them, and see what a brand is really like: fit, quality, where it's made and how sustainable it is.
 
 ![A member's collection page, with folders of liked brands and wardrobe stats](docs/screenshots/collection.png)
+
+## How it's tested
+
+Every pull request and every push to `main` runs all of this in [GitHub Actions](.github/workflows/ci.yml), in about four minutes:
+
+| | What it covers |
+| --- | --- |
+| **Browser tests** (Playwright, [`e2e/`](e2e)) | The whole app as a visitor, a member and an admin: joining, ranking, photo upload and approval, notices, search by keyboard, phone layouts |
+| **Unit tests** (Vitest, [`tests/`](tests)) | The ranking logic, the shape of the data, and rules such as "every drop has a source" and "fast fashion never scores above 2 for sustainability" |
+| **Types and lint** | TypeScript and ESLint |
+
+A few choices worth a look:
+
+- **Real app, throwaway data.** The browser tests run against a production build with a fresh Postgres, real sign-in through a Clerk test app, and [stand-in photo storage](e2e/fake-storage.mjs). They [refuse to start](playwright.config.ts) if the database isn't on `localhost`.
+- **Checks what people shouldn't see.** The [private photo test](e2e/private-photos.spec.ts) tries to reach another person's photo through the page, its direct address, the image optimizer and storage.
+- **Goes looking for races.** [One test](e2e/first-visit.spec.ts) sends a new member's first six requests at once, three times over, and expects exactly one account.
+- **Tests clean up after themselves**, without touching the members of another run that's still going.
+- **Failures come with a recording**, kept for 7 days.
+
+How to run them is under [Browser tests](#browser-tests).
 
 ## Rankings, not star ratings
 
