@@ -18,7 +18,7 @@ export default function PhotoCredits() {
       <ul>
         {photos.map(([id, photo]) => (
           <li key={id}>
-            <Link href={`/pieces/${id}`} className="underline underline-offset-2">
+            <Link href={`/pieces/${id}`} className="inline-block py-1 underline underline-offset-2">
               View piece
             </Link>
             <PhotoCredit photo={photo} className="!mt-0.5 text-xs text-foreground/70" />
