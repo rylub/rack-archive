@@ -10,13 +10,16 @@ const securityHeaders = [
 ];
 
 // Members' photos are served from Supabase Storage.
-const photoHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
+const photoServer = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+// Only the browser tests' stand-in storage runs on this computer. The live site keeps https and no local addresses.
+const localPhotos = photoServer?.hostname === "localhost";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: photoHost
-      ? [{ protocol: "https", hostname: photoHost, pathname: "/storage/v1/object/public/piece-photos/**" }]
+    remotePatterns: photoServer
+      ? [{ protocol: localPhotos ? "http" : "https", hostname: photoServer.hostname, pathname: "/storage/v1/object/public/piece-photos/**" }]
       : [],
+    dangerouslyAllowLocalIP: localPhotos,
   },
   // Photos are shrunk in the browser first, but can still pass the 1 MB default.
   experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
