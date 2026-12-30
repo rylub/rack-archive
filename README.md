@@ -60,12 +60,26 @@ Set `ADMIN_USERNAMES` to your username to use `/admin`.
 | `npm run typecheck` | `tsc --noEmit` (run `npx next typegen` after adding routes) |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest: data integrity and the pure logic (no database needed) |
-| `npm run test:e2e` | Playwright browser tests against a production build (`npm run build` first). Uses the database and Clerk **test** keys in `.env.local`; creates throwaway `e2e_` members and deletes them |
+| `npm run test:e2e` | Playwright browser tests against a production build. Needs a local database: see [Browser tests](#browser-tests) |
 | `npm run db:seed` | Re-seed brands, facts and the piece catalogue (safe to re-run) |
 
-CI (`.github/workflows/ci.yml`) runs typecheck, lint and tests on every pull request and every push to `main`.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests and the browser tests on every pull request and every push to `main`.
 
 The same checks run on your machine before each `git push` (`.githooks/pre-push`, switched on by `npm install`) and cancel the push if one fails. They check the files as they are on disk, including uncommitted changes. Skip them with `git push --no-verify`.
+
+### Browser tests
+
+They add and delete members and photos, so they refuse to run unless the database and photo storage are on `localhost`. In CI each run gets an empty Postgres and stand-in photo storage (`e2e/fake-storage.mjs`), plus the Clerk **test** keys from the repository secrets `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`. If a test fails, the run keeps a `playwright-report` with a recording of it for 7 days.
+
+To run them on your machine, start a database with `npx prisma dev` and set these in the terminal, where they win over `.env.local`:
+
+- `DATABASE_URL` and `DIRECT_URL`: the `postgres://...localhost...` address it prints
+- `NEXT_PUBLIC_SUPABASE_URL`: `http://localhost:54399`
+- `SUPABASE_SERVICE_ROLE_KEY`: anything
+
+Then, in the same terminal: `npm run db:deploy`, `npm run db:seed`, `npm run build` and `npm run test:e2e`. Build again without them before running the normal app.
+
+Test members are called `e2e_...` and are deleted afterwards.
 
 ## Deploying
 

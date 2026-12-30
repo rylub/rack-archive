@@ -7,6 +7,9 @@ import pg from "pg";
 
 /** Every test member's username starts with this; cleanup only ever touches these. */
 export const PREFIX = "e2e_";
+/** This run's own members. */
+const RUN_PREFIX = `${PREFIX}${process.env.E2E_RUN}_`;
+const HOUR = 60 * 60 * 1000;
 
 export type Member = { clerkId: string; username: string; ticket: string };
 
@@ -29,7 +32,7 @@ async function clerk<T>(method: string, path: string, body?: unknown): Promise<T
   return res.json() as Promise<T>;
 }
 
-export async function createMember(username = `${PREFIX}${randomBytes(5).toString("hex")}`): Promise<Member> {
+export async function createMember(username = `${RUN_PREFIX}${randomBytes(5).toString("hex")}`): Promise<Member> {
   const { id } = await clerk<{ id: string }>("POST", "/users", {
     email_address: [`${username}+clerk_test@example.com`],
     username,
@@ -69,10 +72,17 @@ export async function deleteMember({ clerkId, username }: Pick<Member, "clerkId"
   await clerk("DELETE", `/users/${clerkId}`);
 }
 
-/** Test members still in the database or Clerk, e.g. after an interrupted run. */
+/**
+ * Test members still in the database or Clerk: this run's, and any over an hour old from an interrupted one.
+ * Newer ones may belong to a run that's still going, since every run shares the same Clerk test app.
+ */
 export async function findLeftovers() {
-  const rows = await db.user.findMany({ where: { username: { startsWith: PREFIX } }, select: { clerkId: true, username: true } });
-  const logins = await clerk<{ id: string; username: string | null }[]>("GET", `/users?query=${PREFIX}&limit=100`);
-  const all = [...rows, ...logins.map((u) => ({ clerkId: u.id, username: u.username ?? "" }))];
-  return [...new Map(all.filter((m) => m.username.startsWith(PREFIX)).map((m) => [m.clerkId, m])).values()];
+  const rows = await db.user.findMany({ where: { username: { startsWith: PREFIX } }, select: { clerkId: true, username: true, createdAt: true } });
+  const logins = await clerk<{ id: string; username: string | null; created_at: number }[]>("GET", `/users?query=${PREFIX}&limit=100`);
+  const all = [
+    ...rows.map((u) => ({ clerkId: u.clerkId, username: u.username, made: u.createdAt.getTime() })),
+    ...logins.map((u) => ({ clerkId: u.id, username: u.username ?? "", made: u.created_at })),
+  ];
+  const left = all.filter((m) => m.username.startsWith(RUN_PREFIX) || (m.username.startsWith(PREFIX) && Date.now() - m.made > HOUR));
+  return [...new Map(left.map((m) => [m.clerkId, m])).values()];
 }
